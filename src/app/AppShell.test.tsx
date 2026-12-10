@@ -50,3 +50,15 @@ test('marks the current tab', () => {
   const nav = screen.getByRole('navigation', { name: 'Main' });
   expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
 });
+
+test('the header gear opens a menu with Account and Sign out; Group settings only for admins', async () => {
+  const user = (await import('@testing-library/user-event')).default;
+  renderShell(false);
+  await user.click(screen.getByRole('button', { name: 'Settings menu' }));
+  const menu = screen.getByRole('menu', { name: 'Settings' });
+  expect(within(menu).getByRole('menuitem', { name: 'Account' })).toHaveAttribute('href', '/account');
+  expect(within(menu).getByRole('menuitem', { name: 'Sign out' })).toBeInTheDocument();
+  expect(within(menu).queryByRole('menuitem', { name: 'Group settings' })).toBeNull();
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('menu')).toBeNull();
+});

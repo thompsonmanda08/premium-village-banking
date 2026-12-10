@@ -1,8 +1,8 @@
 import { Link, NavLink } from 'react-router';
-import { Settings } from 'lucide-react';
 import { useGroup } from '@/features/group/GroupContext';
 import { Avatar, cn } from '@/ui';
 import { BrandMark } from './BrandMark';
+import { GearMenu } from './GearMenu';
 import { topNavItems } from './nav';
 
 const round = 'grid size-12 place-items-center rounded-full border transition duration-150 active:scale-[.97]';
@@ -41,17 +41,7 @@ export function TopNav() {
           </ul>
         </nav>
         <div className="flex shrink-0 items-center gap-2">
-          {isAdmin ? (
-            <NavLink
-              to="/settings"
-              viewTransition
-              aria-label="Settings"
-              title="Settings"
-              className={({ isActive }) => cn(round, isActive ? 'border-transparent bg-accent-solid text-on-accent' : 'border-line bg-surface text-muted hover:text-fg')}
-            >
-              <Settings aria-hidden className="size-5" />
-            </NavLink>
-          ) : null}
+          <GearMenu className={round} />
           <NavLink
             to="/account"
             viewTransition
