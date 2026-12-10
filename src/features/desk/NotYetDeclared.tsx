@@ -17,7 +17,7 @@ export function NotYetDeclared({ periodId, members, declarations, wallets }: Pro
         {missing.map((m) => (
           <li key={m.id} className="flex items-center justify-between gap-3 py-2">
             <span className="text-fg">{m.short_name}</span>
-            <Button size="sm" variant="secondary" aria-label={`Declare for ${m.short_name}`} onClick={() => setPicked(m)}>Declare</Button>
+            <Button size="sm" variant="secondary" aria-label={`Declare for ${m.short_name}`} onClick={() => setPicked(m)}>Declare for them</Button>
           </li>
         ))}
       </ul>

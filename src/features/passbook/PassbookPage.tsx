@@ -1,5 +1,4 @@
 import { BookOpen } from 'lucide-react';
-import { useState } from 'react';
 import { Link } from 'react-router';
 import { useGroup } from '@/features/group/GroupContext';
 import { Figure } from '@/features/ledger/Figure';
@@ -9,8 +8,7 @@ import { MyCharts } from '@/features/ledger/MyCharts';
 import { currentPeriod, lastClosed } from '@/features/ledger/model';
 import { useLedgerCycle, useMyStatements } from '@/features/ledger/queries';
 import { reportPath } from '@/features/report/reportQueries';
-import { QueryFigureSheet } from '@/features/queries/QueryFigureSheet';
-import { QUERY_FIELDS, fieldLabel, useMyQueries } from '@/features/queries/queryHooks';
+import { fieldLabel, useMyQueries } from '@/features/queries/queryHooks';
 import { friendlyError } from '@/lib/errors';
 import { money } from '@/lib/format';
 import { Alert, Button, EmptyState } from '@/ui';
@@ -21,7 +19,7 @@ function breakdown(s: StatementRow): Array<{ label: string; value: number }> {
     { label: 'Saved this month', value: s.saving },
     { label: 'Loan sent', value: s.loan_principal_sent },
     { label: 'Loan interest charged', value: s.loan_interest_charged },
-    { label: 'Excess charged', value: s.excess_charged },
+    { label: 'Interest on idle cash', value: s.excess_charged },
     { label: 'Penalties charged', value: s.penalties_charged },
     { label: 'Paid in total', value: s.paid_total },
     { label: 'Paid to excess', value: s.paid_to_excess },
@@ -43,7 +41,6 @@ export function PassbookPage() {
   const open = currentPeriod(periods);
   const closed = lastClosed(periods);
   const myQueries = useMyQueries(member?.id);
-  const [questioning, setQuestioning] = useState<string | null>(null);
 
   return (
     <MemberScreen
@@ -61,8 +58,8 @@ export function PassbookPage() {
               value={money(owedFigure(latest.statement.closing_owed).amount)}
               note={`At close of ${latest.period.label}`}
             />
-            <Figure label="Next minimum" value={money(latest.statement.next_minimum)} />
-            <Figure label="Interest earned to date" value={money(latest.statement.interest_earned_to_date)} />
+            <Figure label="Minimum to pay next month" value={money(latest.statement.next_minimum)} />
+            <Figure label="Interest earned so far" value={money(latest.statement.interest_earned_to_date)} />
           </div>
         ) : (
           <EmptyState icon={<BookOpen className="size-7" />} title="No statements yet">
@@ -73,17 +70,6 @@ export function PassbookPage() {
         {latest && member ? (
           <>
             <BreakdownPanel memberId={member.id} periodId={latest.period.id} />
-            <div className="rounded-2xl border border-line bg-surface p-4 md:p-5">
-              <h3 className="text-base font-semibold text-fg">Does a figure look wrong?</h3>
-              <ul role="list" className="mt-1 divide-y divide-line">
-                {Object.entries(QUERY_FIELDS).map(([field, label]) => (
-                  <li key={field} className="py-1">
-                    <Button size="sm" variant="secondary" fullWidth onClick={() => setQuestioning(field)}>Question {label}</Button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {questioning ? <QueryFigureSheet periodId={latest.period.id} field={questioning} open onClose={() => setQuestioning(null)} /> : null}
           </>
         ) : null}
 

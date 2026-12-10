@@ -89,7 +89,7 @@ function Viewer({ id, label, onClose }: { id: string; label: string; onClose: ()
       {error ? (
         <Alert tone="danger">{friendlyError(error)}</Alert>
       ) : !file ? (
-        <div role="status"><span className="sr-only">Loading the file</span><Skeleton className="h-64" /></div>
+        <div key="loading" role="status"><span className="sr-only">Loading the file</span><Skeleton className="h-64" /></div>
       ) : file.type === 'application/pdf' ? (
         <a href={file.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center rounded-xl px-5 font-semibold text-accent underline">Open the PDF</a>
       ) : (

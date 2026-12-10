@@ -7,7 +7,7 @@ import { currentPeriod, deadlineNote, lastClosed, liveDeclarations } from '@/fea
 import { useDeclarations, useLedgerCycle, useMinimumPayable, useWallets } from '@/features/ledger/queries';
 import { friendlyError } from '@/lib/errors';
 import { formatDate, localISODate, money } from '@/lib/format';
-import { Alert, Badge, Button, Card, CardHeader, EmptyState, PageHeader, Skeleton } from '@/ui';
+import { Alert, Badge, Button, Card, CardHeader, EmptyState, InfoTip, PageHeader, Skeleton } from '@/ui';
 
 export function DeclarePage() {
   const { group, member } = useGroup();
@@ -42,7 +42,7 @@ export function DeclarePage() {
             {friendlyError(cycle.error)}
           </Alert>
         ) : (
-          <div role="status" className="grid gap-3">
+          <div key="loading" role="status" className="grid gap-3">
             <span className="sr-only">Loading your declaration</span>
             <Skeleton className="h-24" />
             <Skeleton className="h-64" />
@@ -75,7 +75,7 @@ export function DeclarePage() {
 
   return (
     <>
-      <PageHeader title="Declare" subtitle={period.label} />
+      <PageHeader title="Declare" subtitle={<>{period.label} <InfoTip label="Declare">Tell the group what you are paying this month. The treasurer approves it.</InfoTip></>} />
       <div className="grid gap-4 md:gap-5 lg:grid-cols-3 lg:items-start">
         <div className="grid gap-4 md:gap-5">
         <Card>
@@ -121,7 +121,7 @@ export function DeclarePage() {
             {friendlyError(failed.error)}
           </Alert>
         ) : declarations.isPending || wallets.isPending ? (
-          <div role="status"><span className="sr-only">Loading your declaration</span><Skeleton className="h-40" /></div>
+          <div key="loading" role="status"><span className="sr-only">Loading your declaration</span><Skeleton className="h-40" /></div>
         ) : (
           <>
             {lostEdit ? (

@@ -41,7 +41,7 @@ function MemberLedgerBody() {
   }
   if (queries.some((q) => q.data === undefined)) {
     return (
-      <div role="status" className="grid gap-3">
+      <div key="loading" role="status" className="grid gap-3">
         <span className="sr-only">Loading the member’s ledger</span>
         <Skeleton className="h-28" />
         <Skeleton className="h-56" />

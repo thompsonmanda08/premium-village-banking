@@ -48,7 +48,7 @@ test('members get the admins-only screen and no ledger request is made', () => {
 test('admin with an open month sees the month panel, the inbox and who has not declared', () => {
   renderLedger(<DeskPage />, { isAdmin: true });
   expect(screen.getByText('Oct 2026 is open')).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Waiting (1)' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Waiting for your approval (1)' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: /Not yet declared/ })).toBeInTheDocument();
   expect(screen.getByText('Ann')).toBeInTheDocument();
   expect(screen.queryByText('Old')).toBeNull();
@@ -122,22 +122,4 @@ test('without an open month there is nothing to close', () => {
   hooks.cycle.mockReturnValue(ok({ cycle: { id: 'c1', label: 'Cycle 2026' }, periods: year(8) }));
   renderLedger(<DeskPage />, { isAdmin: true });
   expect(screen.queryByRole('link', { name: 'Review the close' })).toBeNull();
-});
-
-test('the Desk links to the members’ ledgers, with a month open or not', () => {
-  const { unmount } = renderLedger(<DeskPage />, { isAdmin: true });
-  expect(screen.getByRole('link', { name: 'Open members' })).toHaveAttribute('href', '/desk/members');
-  unmount();
-  hooks.cycle.mockReturnValue(ok({ cycle: { id: 'c1', label: 'Cycle 2026' }, periods: year(8) }));
-  renderLedger(<DeskPage />, { isAdmin: true });
-  expect(screen.getByRole('link', { name: 'Open members' })).toHaveAttribute('href', '/desk/members');
-});
-
-test('the Desk links to the reports, with a month open or not', () => {
-  const { unmount } = renderLedger(<DeskPage />, { isAdmin: true });
-  expect(screen.getByRole('link', { name: 'Open reports' })).toHaveAttribute('href', '/desk/reports');
-  unmount();
-  hooks.cycle.mockReturnValue(ok({ cycle: { id: 'c1', label: 'Cycle 2026' }, periods: year(8) }));
-  renderLedger(<DeskPage />, { isAdmin: true });
-  expect(screen.getByRole('link', { name: 'Open reports' })).toHaveAttribute('href', '/desk/reports');
 });

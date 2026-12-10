@@ -38,7 +38,7 @@ function AppliedRules({ cycleId }: { cycleId: string }) {
             {friendlyError(votes.error)}
           </Alert>
         ) : (
-          <div role="status">
+          <div key="loading" role="status">
             <span className="sr-only">Loading the votes…</span>
             <Skeleton className="h-48" />
           </div>
@@ -89,7 +89,7 @@ export function RulesPage() {
             {friendlyError(cycles.error)}
           </Alert>
         ) : (
-          <div role="status">
+          <div key="loading" role="status">
             <span className="sr-only">Loading the rules…</span>
             <Skeleton className="h-96" />
           </div>

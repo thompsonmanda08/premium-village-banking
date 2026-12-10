@@ -7,7 +7,7 @@ import { activeMembers, currentPeriod, lastClosed, type PeriodRow } from '@/feat
 import { useLedgerCycle } from '@/features/ledger/queries';
 import { NotFound } from '@/features/shells/NotFound';
 import { friendlyError } from '@/lib/errors';
-import { Alert, Button, Card, EmptyState, PageHeader, SelectField, Skeleton } from '@/ui';
+import { Alert, Button, Card, EmptyState, InfoTip, PageHeader, SelectField, Skeleton } from '@/ui';
 
 const labelOf = (p: PeriodRow): string => (p.status === 'open' ? `${p.label} (preview)` : p.label);
 
@@ -29,7 +29,7 @@ function ReportsBody() {
   }
   if (cycle.data === undefined || members.data === undefined) {
     return (
-      <div role="status" className="grid gap-3">
+      <div key="loading" role="status" className="grid gap-3">
         <span className="sr-only">Loading the reports</span>
         <Skeleton className="h-32" />
         <Skeleton className="h-32" />
@@ -59,8 +59,7 @@ function ReportsBody() {
 
       <Card>
         <section aria-labelledby="reports-month" className="grid gap-3">
-          <h2 id="reports-month" className="text-lg font-semibold text-fg">One month</h2>
-          <p className="text-sm text-muted">Like the monthly workbooks: every member, the group’s cash and pots, and everything recorded that month.</p>
+          <h2 id="reports-month" className="flex items-center gap-1 text-lg font-semibold text-fg">One month <InfoTip label="One month">Every member, the group’s cash and pots, and everything recorded that month.</InfoTip></h2>
           <SelectField label="Month" value={chosen.id} onChange={(e) => setMonthId(e.target.value)} disabled={!idle}>
             {exportable.map((p) => <option key={p.id} value={p.id}>{labelOf(p)}</option>)}
           </SelectField>
@@ -72,9 +71,8 @@ function ReportsBody() {
 
       <Card>
         <section aria-labelledby="reports-period" className="grid gap-3">
-          <h2 id="reports-period" className="text-lg font-semibold text-fg">The whole period</h2>
+          <h2 id="reports-period" className="flex items-center gap-1 text-lg font-semibold text-fg">The whole period <InfoTip label="The whole period">Cumulative savings, interest, what is owed and loans, with one row per member.</InfoTip></h2>
           <p className="text-sm text-muted">{`Covers ${covers}.`}</p>
-          <p className="text-sm text-muted">Cumulative savings, interest, what is owed, loans, and one row for each member showing where they stand.</p>
           <Button isLoading={busy === 'period'} disabled={!idle} onClick={() => void run('period', () => exportPeriod(ctx))}>
             {busy === 'period' ? 'Preparing…' : 'Download the whole-period workbook'}
           </Button>

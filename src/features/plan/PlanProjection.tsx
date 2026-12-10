@@ -9,7 +9,7 @@ import { parseKwacha } from '@/features/ledger/money';
 import { project } from '@/features/ledger/projection';
 import { useCycleRules, useGroupStatements } from '@/features/ledger/queries';
 import { money } from '@/lib/format';
-import { Button, Card, TextField } from '@/ui';
+import { Button, Card, InfoTip, Skeleton, TextField } from '@/ui';
 
 const COMPARE = [250, 500, 1000, 2000, 5000];
 // Used only if the rules row cannot be read: the constitution's rates.
@@ -47,6 +47,7 @@ export function PlanProjection({ statements, periods }: { statements: StatementR
   const bad = { monthly: parseKwacha(v.monthly) === null, months: !/^\d+$/.test(v.months.trim()), groupSaves: parseKwacha(v.groupSaves) === null, newLoans: parseKwacha(v.newLoans) === null };
   const invalid = Object.values(bad).some(Boolean);
 
+  if (member && latest && left.length > 0 && groupRows.isPending) return <Skeleton className="h-96 rounded-2xl" />;
   if (!member || !latest || !groupLatest || left.length === 0) return null;
 
   const input = {
@@ -66,8 +67,7 @@ export function PlanProjection({ statements, periods }: { statements: StatementR
     <Card>
       <section aria-labelledby="proj-heading" className="grid gap-4">
         <div>
-          <h2 id="proj-heading" className="text-lg font-semibold text-fg">Project my savings</h2>
-          <p className="mt-0.5 text-sm text-muted">Change the numbers to see what you would receive when the cycle pays out.</p>
+          <h2 id="proj-heading" className="flex items-center gap-1 text-lg font-semibold text-fg">Project my savings <InfoTip label="Project my savings">Change the numbers to see what you would receive when the cycle pays out.</InfoTip></h2>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <TextField label="I save each month (K)" error={bad.monthly ? BAD : undefined} inputMode="decimal" value={v.monthly} onChange={set('monthly')} />
@@ -80,7 +80,7 @@ export function PlanProjection({ statements, periods }: { statements: StatementR
         {invalid ? (
           <p role="alert" className="rounded-xl bg-surface-2 px-4 py-3 text-sm text-muted">Fix the highlighted numbers to see your estimate.</p>
         ) : (<>
-        <div role="status" className={`rounded-2xl p-4 ${gain >= 0 ? 'bg-success-soft' : 'bg-danger-soft'}`}>
+        <div key="loading" role="status" className={`rounded-2xl p-4 ${gain >= 0 ? 'bg-success-soft' : 'bg-danger-soft'}`}>
           <p className="text-sm text-muted">Estimated payout</p>
           <p className="tabular mt-1 text-2xl font-semibold text-fg">{money(plan.payout)}</p>
           <p className="mt-1 text-sm text-fg">

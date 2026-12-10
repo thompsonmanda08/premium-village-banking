@@ -5,7 +5,7 @@ import type { ActiveMember } from '@/features/ledger/model';
 import { useMonthPenalties, useSuggestedPenalties } from '@/features/ledger/queries';
 import { friendlyError } from '@/lib/errors';
 import { money } from '@/lib/format';
-import { Alert, Badge, Button, Card, Skeleton } from '@/ui';
+import { Alert, Badge, Button, Card, InfoTip, Skeleton } from '@/ui';
 import { ApplyPenaltySheet } from './ApplyPenaltySheet';
 
 type Props = { periodId: string; members: ActiveMember[] };
@@ -27,7 +27,7 @@ export function PenaltiesSection({ periodId, members }: Props) {
     );
   }
   if (suggestions.data === undefined || applied.data === undefined) {
-    return <div role="status"><span className="sr-only">Loading penalties</span><Skeleton className="h-40" /></div>;
+    return <div key="loading" role="status"><span className="sr-only">Loading penalties</span><Skeleton className="h-[304px]" /></div>;
   }
 
   const open = openSuggestions(suggestions.data, appliedGrounds(applied.data), dismissed);
@@ -42,9 +42,12 @@ export function PenaltiesSection({ periodId, members }: Props) {
         <Button size="sm" variant="secondary" onClick={() => setSheet({})}>Add a penalty</Button>
       </div>
 
+      {open.length === 0 && applications.length === 0 ? (
+        <Card><p className="text-sm text-muted">No penalties to suggest or applied this month.</p></Card>
+      ) : (
+      <>
       <Card>
-        <h3 className="text-lg font-semibold text-fg">Suggested</h3>
-        <p className="mt-0.5 text-sm text-muted">Suggestions update until the month closes. “Not now” only hides one on this screen.</p>
+        <h3 className="flex items-center gap-1 text-lg font-semibold text-fg">Suggested <InfoTip label="Suggested penalties">Suggestions update until the month closes. “Not now” only hides one on this screen.</InfoTip></h3>
         {open.length === 0 ? (
           <p className="mt-2 text-sm text-muted">Nothing to suggest right now.</p>
         ) : (
@@ -91,6 +94,8 @@ export function PenaltiesSection({ periodId, members }: Props) {
           )}
         </div>
       </Card>
+      </>
+      )}
 
       {sheet ? <ApplyPenaltySheet periodId={periodId} members={members} suggestion={sheet.suggestion} onClose={() => setSheet(null)} /> : null}
     </section>

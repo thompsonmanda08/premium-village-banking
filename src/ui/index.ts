@@ -13,5 +13,6 @@ export { Alert } from './Alert';
 export { Avatar } from './Avatar';
 export { Sheet } from './Sheet';
 export { ToastProvider, useToast } from './Toast';
-export { PageHeader } from './PageHeader';
+export { PageHeader, HeaderOwned } from './PageHeader';
 export { useConfirmTap } from './useConfirmTap';
+export { TabBar, type Tab } from './TabBar';

@@ -15,7 +15,7 @@ test('holds the terms and the privacy policy, each linkable', () => {
 
 test('points to the live rules instead of repeating figures that change each cycle', () => {
   renderAt(<TermsPage />);
-  for (const link of screen.getAllByRole('link', { name: 'Rules page' })) expect(link).toHaveAttribute('href', '/rules');
+  for (const link of screen.getAllByRole('link', { name: 'Rules page' })) expect(link).toHaveAttribute('href', '/group/rules');
   expect(screen.queryByText(/K\s?\d/)).not.toBeInTheDocument();
 });
 

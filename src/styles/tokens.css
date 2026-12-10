@@ -71,7 +71,17 @@
   --color-danger-soft: color-mix(in srgb, var(--danger) var(--soft), transparent);
   --color-info-soft: color-mix(in srgb, var(--info) var(--soft), transparent);
   --color-scrim: var(--scrim);
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Inter Variable", "Inter Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Inter's metrics laid over Arial, so text keeps its line breaks and height when the real font swaps in. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  size-adjust: 107.4%;
+  ascent-override: 90.2%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
 }
 
 @layer base {
@@ -111,6 +121,7 @@
   }
   html {
     scrollbar-color: var(--line) transparent;
+    scrollbar-gutter: stable; /* a page that grows past the viewport must not nudge everything left */
   }
 }
 

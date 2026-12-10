@@ -37,10 +37,15 @@ export function PullToRefresh({ onRefresh, children }: { onRefresh: () => Promis
         }
       }}
     >
-      <div aria-hidden className={cn('flex justify-center overflow-hidden', distance === 0 && 'transition-[height] duration-150')} style={{ height: busy ? 40 : distance }}>
-        <RefreshCw className={cn('mt-2 size-5 text-muted', busy && 'animate-spin')} style={{ transform: `rotate(${distance * 3}deg)` }} />
+      {/* The page slides down with transform, so a pull never re-lays-out what is under it. */}
+      <div className="relative">
+        <div aria-hidden className={cn('absolute inset-x-0 top-0 flex justify-center', !busy && distance === 0 && 'invisible')}>
+          <RefreshCw className={cn('mt-2 size-5 text-muted', busy && 'animate-spin')} style={{ transform: `rotate(${distance * 3}deg)` }} />
+        </div>
+        <div className={cn(distance === 0 && 'transition-transform duration-150')} style={busy || distance ? { transform: `translateY(${busy ? 40 : distance}px)` } : undefined}>
+          {children}
+        </div>
       </div>
-      {children}
     </div>
   );
 }

@@ -1,13 +1,13 @@
 import { Link, NavLink } from 'react-router';
-import { Settings } from 'lucide-react';
 import { useGroup } from '@/features/group/GroupContext';
 import { Avatar, cn } from '@/ui';
 import { BrandMark } from './BrandMark';
+import { GearMenu } from './GearMenu';
 import { topNavItems } from './nav';
 
 const round = 'grid size-12 place-items-center rounded-full border transition duration-150 active:scale-[.97]';
 
-/** Desktop and tablet header. Below xl the pills show icons only and the current page keeps its label. */
+/** Desktop and tablet header. Below xl the pills are icons only (a label that follows the route would resize the bar on every click). */
 export function TopNav() {
   const { isAdmin, member, group } = useGroup();
   return (
@@ -33,29 +33,15 @@ export function TopNav() {
                     )
                   }
                 >
-                  {({ isActive }) => (
-                    <>
-                      <Icon aria-hidden className="size-5 xl:hidden" />
-                      <span className={cn(isActive ? 'pr-1 xl:pr-0' : 'sr-only xl:not-sr-only')}>{label}</span>
-                    </>
-                  )}
+                  <Icon aria-hidden className="size-5 xl:hidden" />
+                  <span className="sr-only xl:not-sr-only">{label}</span>
                 </NavLink>
               </li>
             ))}
           </ul>
         </nav>
         <div className="flex shrink-0 items-center gap-2">
-          {isAdmin ? (
-            <NavLink
-              to="/settings"
-              viewTransition
-              aria-label="Group settings"
-              title="Group settings"
-              className={({ isActive }) => cn(round, isActive ? 'border-transparent bg-accent-solid text-on-accent' : 'border-line bg-surface text-muted hover:text-fg')}
-            >
-              <Settings aria-hidden className="size-5" />
-            </NavLink>
-          ) : null}
+          <GearMenu className={round} />
           <NavLink
             to="/account"
             viewTransition

@@ -12,7 +12,7 @@ export function TopBar() {
       <div className="flex h-14 items-center gap-1 px-4">
         <span className="flex-1 truncate text-lg font-semibold text-fg">{title}</span>
         {isAdmin ? (
-          <Link to="/settings" viewTransition aria-label="Group settings" title="Group settings" className="grid size-12 place-items-center rounded-full text-muted transition duration-150 hover:bg-surface-2 hover:text-fg active:scale-[.97]">
+          <Link to="/settings" viewTransition aria-label="Settings" title="Settings" className="grid size-12 place-items-center rounded-full text-muted transition duration-150 hover:bg-surface-2 hover:text-fg active:scale-[.97]">
             <Settings aria-hidden className="size-5" />
           </Link>
         ) : null}

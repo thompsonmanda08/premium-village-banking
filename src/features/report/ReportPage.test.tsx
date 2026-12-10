@@ -63,8 +63,8 @@ test('the month in the address picks the period and links to its neighbours', ()
   hooks.month = '2026-05';
   renderLedger(<ReportPage />);
   expect(hooks.report).toHaveBeenCalledWith('p4');
-  expect(screen.getByRole('link', { name: 'Previous: Apr 2026' })).toHaveAttribute('href', '/report/2026-04');
-  expect(screen.getByRole('link', { name: 'Next: Jun 2026' })).toHaveAttribute('href', '/report/2026-06');
+  expect(screen.getByRole('link', { name: 'Previous: Apr 2026' })).toHaveAttribute('href', '/group/report/2026-04');
+  expect(screen.getByRole('link', { name: 'Next: Jun 2026' })).toHaveAttribute('href', '/group/report/2026-06');
 });
 
 test('an unknown month and an open month show an empty state, with no report asked for', () => {
@@ -90,5 +90,5 @@ test('loading and error states', () => {
 });
 
 test('reportPath is the month of the start date', () => {
-  expect(reportPath('2026-05-01')).toBe('/report/2026-05');
+  expect(reportPath('2026-05-01')).toBe('/group/report/2026-05');
 });

@@ -101,7 +101,7 @@ export function DeclarationInbox({ periodId, deadline, declarations, members, wa
   return (
     <div className="grid gap-4">
       <Card>
-        <h3 className="text-lg font-semibold text-fg">Waiting ({waiting.length})</h3>
+        <h3 className="text-lg font-semibold text-fg">Waiting for your approval ({waiting.length})</h3>
         <ul role="list" className="divide-y divide-line">
           {waiting.map((d) => <WaitingRow key={d.id} d={d} name={nameOf(d.member_id)} walletName={walletOf(d.wallet_id)} deadline={deadline} alsoApproved={approvedFor(d.member_id)} />)}
         </ul>

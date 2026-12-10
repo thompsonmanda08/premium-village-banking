@@ -30,23 +30,35 @@ function renderShell(isAdmin: boolean) {
   );
 }
 
-test('member bottom nav has Plan and no Desk or gear', () => {
+test('member bottom nav has Group and no Desk or gear', () => {
   renderShell(false);
   const nav = screen.getByRole('navigation', { name: 'Main' });
-  expect(within(nav).getByRole('link', { name: 'Plan' })).toBeInTheDocument();
+  expect(within(nav).getByRole('link', { name: 'Group' })).toBeInTheDocument();
   expect(within(nav).queryByRole('link', { name: 'Desk' })).toBeNull();
-  expect(screen.queryByRole('link', { name: 'Group settings' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Settings' })).toBeNull();
 });
 
 test('admin bottom nav has Desk and the gear', () => {
   renderShell(true);
   const nav = screen.getByRole('navigation', { name: 'Main' });
   expect(within(nav).getByRole('link', { name: 'Desk' })).toBeInTheDocument();
-  expect(screen.getAllByRole('link', { name: 'Group settings' })[0]).toHaveAttribute('href', '/settings');
+  expect(screen.getAllByRole('link', { name: 'Settings' })[0]).toHaveAttribute('href', '/settings');
 });
 
 test('marks the current tab', () => {
   renderShell(false);
   const nav = screen.getByRole('navigation', { name: 'Main' });
   expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('the header gear opens a menu with Account and Sign out; Group settings only for admins', async () => {
+  const user = (await import('@testing-library/user-event')).default;
+  renderShell(false);
+  await user.click(screen.getByRole('button', { name: 'Settings menu' }));
+  const menu = screen.getByRole('menu', { name: 'Settings' });
+  expect(within(menu).getByRole('menuitem', { name: 'Account' })).toHaveAttribute('href', '/account');
+  expect(within(menu).getByRole('menuitem', { name: 'Sign out' })).toBeInTheDocument();
+  expect(within(menu).queryByRole('menuitem', { name: 'Group settings' })).toBeNull();
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('menu')).toBeNull();
 });

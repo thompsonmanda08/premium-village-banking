@@ -7,7 +7,7 @@ import { Card, CardHeader, PageHeader } from '@/ui';
 export const LAST_UPDATED = '9 October 2026';
 
 const link = 'font-semibold text-accent underline underline-offset-4';
-const RulesLink = () => <Link to="/rules" className={link}>Rules page</Link>;
+const RulesLink = () => <Link to="/group/rules" className={link}>Rules page</Link>;
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (

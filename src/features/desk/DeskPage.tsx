@@ -1,4 +1,4 @@
-import { ChevronRight, ClipboardCheck } from 'lucide-react';
+import { ClipboardCheck } from 'lucide-react';
 import { Link } from 'react-router';
 import { useGroup } from '@/features/group/GroupContext';
 import { useGroupMembers } from '@/features/group/GroupPage';
@@ -29,7 +29,7 @@ function DeskBody() {
         {friendlyError(cycle.error)}
       </Alert>
     ) : (
-      <div role="status" className="grid gap-3">
+      <div key="loading" role="status" className="grid gap-3">
         <span className="sr-only">Loading the desk</span>
         <Skeleton className="h-24" />
         <Skeleton className="h-64" />
@@ -43,7 +43,6 @@ function DeskBody() {
   const ready = declarations.data && members.data && wallets.data;
   const failed = [declarations, members, wallets].find((q) => q.isError && !q.data);
   const readyMembers = ready ? activeMembers(members.data!) : [];
-  const row = 'flex min-h-14 items-center justify-between gap-3 py-2 transition duration-150 hover:text-accent active:scale-[.99]';
   return (
     <div className="grid gap-4 md:gap-5">
       <QuestionsCard />
@@ -77,7 +76,7 @@ function DeskBody() {
                 </Card>
               </>
             ) : (
-              <div role="status"><span className="sr-only">Loading declarations</span><Skeleton className="h-40" /></div>
+              <div key="loading" role="status"><span className="sr-only">Loading declarations</span><Skeleton className="h-40" /></div>
             )
           ) : (
             <EmptyState icon={<ClipboardCheck className="size-7" />} title="No month is open">Open the next month above to receive declarations.</EmptyState>
@@ -87,26 +86,6 @@ function DeskBody() {
         <aside aria-label="Members and tools" className="grid gap-5 md:gap-6">
           {open && ready ? <NotYetDeclared periodId={open.id} members={readyMembers} declarations={declarations.data!} wallets={wallets.data!} /> : null}
           <PotsCard cycleId={cycle.data.cycle.id} />
-          <Card>
-            <CardHeader title="Tools" />
-            <ul role="list" className="divide-y divide-line">
-              {[
-                { to: '/desk/members', label: 'Open members', title: 'Members', body: 'Ledgers, corrections, waivers and defaults' },
-                { to: '/desk/pool', label: 'Open the pool', title: 'Pool and members', body: 'Payout pool, savings, interest and net gain' },
-                { to: '/desk/reports', label: 'Open reports', title: 'Reports', body: 'Month, period and member Excel files' },
-              ].map((t) => (
-                <li key={t.to}>
-                  <Link to={t.to} aria-label={t.label} className={row}>
-                    <span className="min-w-0">
-                      <span className="block text-base font-semibold text-fg">{t.title}</span>
-                      <span className="block text-sm text-muted">{t.body}</span>
-                    </span>
-                    <ChevronRight aria-hidden className="size-5 shrink-0 text-muted" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Card>
         </aside>
       </div>
     </div>
@@ -118,18 +97,11 @@ export function DeskPage() {
   if (!isAdmin) return <NotFound title="This page is for admins" body="Ask your treasurer if you think you should have access." />;
   return (
     <>
-      <PageHeader
-        title="Treasurer desk"
-        actions={
-          <Link
-            to="/desk/ledger-check"
-            className="inline-flex h-12 items-center rounded-xl px-5 font-semibold text-accent underline transition duration-150 hover:bg-surface-2 active:scale-[.97]"
-          >
-            Open the ledger check
-          </Link>
-        }
-      />
+      <PageHeader title="Treasurer desk" />
       <DeskBody />
+      <Link to="/desk/ledger-check" className="mt-4 inline-flex min-h-12 items-center font-semibold text-accent underline underline-offset-4">
+        Open the ledger check
+      </Link>
     </>
   );
 }

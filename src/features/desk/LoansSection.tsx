@@ -23,7 +23,7 @@ export function LoansSection({ periodId, declarations, members, wallets }: Props
         {friendlyError(loans.error)}
       </Alert>
     ) : (
-      <div role="status"><span className="sr-only">Loading loans</span><Skeleton className="h-40" /></div>
+      <div key="loading" role="status"><span className="sr-only">Loading loans</span><Skeleton className="h-[238px]" /></div>
     );
   }
   const requests = loanRequests(declarations, loans.data);
@@ -35,6 +35,11 @@ export function LoansSection({ periodId, declarations, members, wallets }: Props
         <Button size="sm" variant="secondary" onClick={() => setSheet({})}>Send a loan</Button>
       </div>
 
+      {requests.length === 0 && loans.data.length === 0 ? (
+        // One short card, not two near-empty ones, while there is nothing to act on.
+        <Card><p className="text-sm text-muted">No borrowing requests or loans this month.</p></Card>
+      ) : (
+      <>
       <Card>
         <h3 className="text-lg font-semibold text-fg">Borrowing requests</h3>
         {requests.length === 0 ? (
@@ -86,6 +91,8 @@ export function LoansSection({ periodId, declarations, members, wallets }: Props
           )}
         </div>
       </Card>
+      </>
+      )}
 
       {sheet ? (
         <SendLoanSheet members={members} wallets={wallets} initialMemberId={sheet.memberId} initialAmount={sheet.amount} onClose={() => setSheet(null)} />

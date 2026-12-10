@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useGroup } from '@/features/group/GroupContext';
-import { Button, Sheet, TextField } from '@/ui';
-import { fieldLabel, useMyQueries, useRaiseQuery } from './queryHooks';
+import { Button, SelectField, Sheet, TextField } from '@/ui';
+import { QUERY_FIELDS, useMyQueries, useRaiseQuery } from './queryHooks';
 
-type Props = { periodId: string; field: string; open: boolean; onClose: () => void };
+type Props = { periodId: string; /** The figure picked when the sheet opens; the member can change it inside. */ field: string; open: boolean; onClose: () => void };
 
-/** Ask the treasurer about one figure on a closed statement. Earlier questions on it, and any reply, show above the box. */
-export function QueryFigureSheet({ periodId, field, open, onClose }: Props) {
+/** Report a figure on a closed statement to the treasurer. Earlier questions on the chosen figure, and any reply, show above the box. */
+export function QueryFigureSheet({ periodId, field: initial, open, onClose }: Props) {
+  const [field, setField] = useState(initial);
   const { member } = useGroup();
   const mine = useMyQueries(member?.id);
   const raise = useRaiseQuery();
@@ -30,11 +31,14 @@ export function QueryFigureSheet({ periodId, field, open, onClose }: Props) {
     <Sheet
       open={open}
       onClose={close}
-      title={`Question: ${fieldLabel(field)}`}
+      title="Report a figure"
       description="The treasurer will read this and reply. You can have up to 3 open questions."
       footer={<Button fullWidth isLoading={raise.isPending} onClick={submit}>Send question</Button>}
     >
       <form className="grid gap-4" noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
+        <SelectField label="Which figure?" value={field} onChange={(e) => setField(e.target.value)} disabled={raise.isPending}>
+          {Object.entries(QUERY_FIELDS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </SelectField>
         {earlier.length > 0 ? (
           <ul role="list" aria-label="Your earlier questions" className="grid gap-2 text-sm">
             {earlier.map((q) => (

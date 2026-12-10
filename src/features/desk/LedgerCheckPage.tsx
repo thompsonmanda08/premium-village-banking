@@ -88,7 +88,7 @@ export function LedgerCheckPage() {
             {friendlyError(query.error)}
           </Alert>
         ) : (
-          <div role="status" className="grid gap-4">
+          <div key="loading" role="status" className="grid gap-4">
             <span className="sr-only">Loading the ledger check…</span>
             <Skeleton className="h-44" />
             <Skeleton className="h-44" />

@@ -1,5 +1,4 @@
 import { screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { renderLedger, statement, year } from '@/features/ledger/testFixtures';
 
@@ -41,8 +40,8 @@ test('headline figures come from the latest statement and name its month', () =>
   expect(screen.getByText('As at Sep 2026')).toBeInTheDocument();
   expect(screen.getByText('Total saved').parentElement).toHaveTextContent('K 2,500');
   expect(screen.getByText('You owe').parentElement).toHaveTextContent('K 700');
-  expect(screen.getByText('Next minimum').parentElement).toHaveTextContent('K 300');
-  expect(screen.getByText('Interest earned to date').parentElement).toHaveTextContent('K 41.50');
+  expect(screen.getByText('Minimum to pay next month').parentElement).toHaveTextContent('K 300');
+  expect(screen.getByText('Interest earned so far').parentElement).toHaveTextContent('K 41.50');
 });
 
 test('months are listed newest first, each with its breakdown, hiding lines that are zero', () => {
@@ -108,14 +107,12 @@ test('a member without a profile is handled by the shared frame', () => {
   expect(screen.getByText('Your account isn’t linked to a member')).toBeInTheDocument();
 });
 
-test('the breakdown and a question button for each figure appear for the latest statement', async () => {
+test('the breakdown appears for the latest statement', async () => {
   hooks.statements.mockReturnValue(ok([statement({ id: 's8', period_id: 'p8' })]));
   renderLedger(<PassbookPage />);
   expect(screen.getByText('Breakdown for m1 in p8')).toBeInTheDocument();
-  expect(screen.getAllByRole('button', { name: /^Question / })).toHaveLength(6);
   expect(screen.queryByText(/^Question sheet/)).toBeNull();
-  await userEvent.click(screen.getByRole('button', { name: 'Question Closing balance' }));
-  expect(screen.getByText('Question sheet: closing_owed in p8')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Report a figure' })).toBeNull(); // it lives in the tabbed page header now
 });
 
 const fq = (o = {}) => ({ id: 'q1', created_at: '2026-09-10T08:00:00Z', group_id: 'g1', period_id: 'p7', member_id: 'm1', field: 'next_minimum', note: 'Looks high', status: 'answered', reply: 'Checked, it is right', answered_by: 'u1', answered_at: '2026-09-11T08:00:00Z', ...o });
@@ -132,7 +129,7 @@ test('your questions: every month, newest first, with the reply or a wait, even 
   expect(rows[0]).toHaveTextContent('Your question: Not what I paid');
   expect(rows[0]).toHaveTextContent('Waiting for a reply');
   expect(rows[1]).toHaveTextContent('Aug 2026');
-  expect(rows[1]).toHaveTextContent('Next minimum');
+  expect(rows[1]).toHaveTextContent('Minimum to pay next month');
   expect(rows[1]).toHaveTextContent('Reply: Checked, it is right');
 });
 

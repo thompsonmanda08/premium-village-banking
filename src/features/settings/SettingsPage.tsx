@@ -1,6 +1,6 @@
-import { Navigate, NavLink, useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 import { useGroup } from '@/features/group/GroupContext';
-import { cn, PageHeader } from '@/ui';
+import { PageHeader, TabBar } from '@/ui';
 import { GroupDetailsSection } from './GroupDetailsSection';
 import { PeopleSection } from './PeopleSection';
 import { RulesSection } from './RulesSection';
@@ -24,27 +24,8 @@ export function SettingsPage() {
 
   return (
     <div>
-      <PageHeader title="Group settings" subtitle={group.name} />
-      <nav aria-label="Settings sections" className="mb-6">
-        <ul className="grid grid-cols-4 gap-1 rounded-full border border-line bg-surface p-1 md:inline-grid">
-          {SETTINGS_TABS.map((t) => (
-            <li key={t.slug}>
-              <NavLink
-                to={`/settings/${t.slug}`}
-                replace
-                className={({ isActive }) =>
-                  cn(
-                    'flex h-11 items-center justify-center rounded-full px-2 text-sm font-medium md:h-10 transition duration-150 active:scale-[.97] md:px-5',
-                    isActive ? 'bg-accent-solid text-on-accent' : 'text-muted hover:bg-surface-2 hover:text-fg',
-                  )
-                }
-              >
-                {t.label}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <PageHeader title="Settings" subtitle={group.name} />
+      <TabBar label="Settings sections" tabs={SETTINGS_TABS.map((t) => ({ to: `/settings/${t.slug}`, label: t.label }))} />
       <Panel />
     </div>
   );

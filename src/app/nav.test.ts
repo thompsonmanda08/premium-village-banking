@@ -3,14 +3,14 @@ import { bottomNav, moreItems, topNavItems } from './nav';
 
 const keys = (items: { key: string }[]) => items.map((i) => i.key);
 
-test('members: Home, Passbook, Declare, Plan in the bottom nav', () => {
-  expect(keys(bottomNav(false))).toEqual(['home', 'passbook', 'declare', 'plan']);
-  expect(keys(moreItems(false))).toEqual(['record', 'group', 'rules', 'account']);
+test('members: Home, Passbook, Declare, Group in the bottom nav', () => {
+  expect(keys(bottomNav(false))).toEqual(['home', 'passbook', 'declare', 'group']);
+  expect(keys(moreItems(false))).toEqual(['account']);
 });
 
-test('admins: Desk replaces Plan, Plan moves into More', () => {
+test('admins: Desk replaces Group, Group moves into More', () => {
   expect(keys(bottomNav(true))).toEqual(['home', 'passbook', 'declare', 'desk']);
-  expect(keys(moreItems(true))).toEqual(['record', 'group', 'plan', 'rules', 'settings', 'account']);
+  expect(keys(moreItems(true))).toEqual(['group', 'settings', 'account']);
 });
 
 test('desktop nav shows Desk only to admins', () => {

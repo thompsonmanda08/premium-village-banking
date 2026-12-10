@@ -89,7 +89,7 @@ function CloseBody() {
         {friendlyError(cycle.error)}
       </Alert>
     ) : (
-      <div role="status" className="grid gap-3">
+      <div key="loading" role="status" className="grid gap-3">
         <span className="sr-only">Loading the close</span>
         <Skeleton className="h-32" />
         <Skeleton className="h-64" />
@@ -98,7 +98,7 @@ function CloseBody() {
   }
   if (!open && closing.isPending) {
     return (
-      <div role="status" className="grid gap-3">
+      <div key="loading" role="status" className="grid gap-3">
         <span>{`Closing ${closingLabel}…`}</span>
         <Skeleton className="h-32" />
       </div>
@@ -127,7 +127,7 @@ function CloseBody() {
               </Alert>
             </div>
           ) : checklist === null ? (
-            <div role="status" className="mt-2"><span className="sr-only">Loading the checklist</span><Skeleton className="h-32" /></div>
+            <div key="loading" role="status" className="mt-2"><span className="sr-only">Loading the checklist</span><Skeleton className="h-32" /></div>
           ) : (
             <ul role="list" className="divide-y divide-line">
               {checklist.waiting > 0 ? (
@@ -189,7 +189,7 @@ function CloseBody() {
         ) : preview.data ? (
           <ClosePreviewView preview={preview.data} />
         ) : (
-          <div role="status"><span className="sr-only">Loading the preview</span><Skeleton className="h-64" /></div>
+          <div key="loading" role="status"><span className="sr-only">Loading the preview</span><Skeleton className="h-64" /></div>
         )}
       </section>
 
@@ -226,7 +226,7 @@ export function ClosePage() {
   if (!isAdmin) return <NotFound title="This page is for admins" body="Ask your treasurer if you think you should have access." />;
   return (
     <>
-      <PageHeader title="Close the month" actions={<Link to="/desk" className={inline}>Back to the Desk</Link>} />
+      <PageHeader title="Close the month" />
       <CloseBody />
     </>
   );

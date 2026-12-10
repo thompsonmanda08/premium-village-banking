@@ -7,7 +7,7 @@ const setup = (onRefresh: () => Promise<unknown>) => {
   const { container } = render(<PullToRefresh onRefresh={onRefresh}><p>List</p></PullToRefresh>);
   return {
     root: screen.getByText('List').parentElement as HTMLElement,
-    indicator: container.querySelector('[aria-hidden]') as HTMLElement,
+    indicator: screen.getByText('List').parentElement as HTMLElement, // the wrapper the pull slides down
     spinning: () => container.querySelector('.animate-spin') !== null,
   };
 };
@@ -28,22 +28,22 @@ test('a cancelled touch (system gesture, call) resets the indicator and never re
   const { root, indicator } = setup(onRefresh);
   fireEvent.touchStart(root, touch(0));
   fireEvent.touchMove(root, touch(200));
-  expect(indicator.style.height).toBe('96px');
+  expect(indicator.style.transform).toBe('translateY(96px)');
   fireEvent.touchCancel(root);
-  expect(indicator.style.height).toBe('0px');
+  expect(indicator.style.transform).toBe('');
   fireEvent.touchMove(root, touch(300)); // no touchstart since the cancel: must not resume pulling
-  expect(indicator.style.height).toBe('0px');
+  expect(indicator.style.transform).toBe('');
   expect(onRefresh).not.toHaveBeenCalled();
 });
 
 test('the indicator follows the finger without animating, and animates only on release', () => {
   const { root, indicator } = setup(vi.fn().mockResolvedValue(undefined));
-  expect(indicator.className).toContain('transition-[height]');
+  expect(indicator.className).toContain('transition-transform');
   fireEvent.touchStart(root, touch(0));
   fireEvent.touchMove(root, touch(60));
-  expect(indicator.className).not.toContain('transition-[height]');
+  expect(indicator.className).not.toContain('transition-transform');
   fireEvent.touchEnd(root);
-  expect(indicator.className).toContain('transition-[height]');
+  expect(indicator.className).toContain('transition-transform');
 });
 
 test('a rejecting refresh is not an unhandled rejection and the indicator still resets', async () => {
@@ -59,7 +59,7 @@ test('a rejecting refresh is not an unhandled rejection and the indicator still 
     await waitFor(() => expect(spinning()).toBe(true));
     fail(new Error('offline'));
     await waitFor(() => expect(spinning()).toBe(false));
-    expect(indicator.style.height).toBe('0px');
+    expect(indicator.style.transform).toBe('');
     await new Promise((r) => setTimeout(r, 20));
     expect(unhandled).not.toHaveBeenCalled();
   } finally {

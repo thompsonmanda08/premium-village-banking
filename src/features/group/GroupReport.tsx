@@ -8,7 +8,7 @@ import { atRiskIds, closedPeriods, followUp, healthIndicators, memberStats, mont
 import { useCycleRules, useCycleStatements, useGroupStatements, useLedgerCycle, useLendingByPurpose } from '@/features/ledger/queries';
 import { friendlyError } from '@/lib/errors';
 import { money } from '@/lib/format';
-import { Alert, Badge, Button, EmptyState, Panel, Skeleton, type Tone } from '@/ui';
+import { Alert, Badge, Button, EmptyState, InfoTip, Panel, Skeleton, type Tone } from '@/ui';
 import { Figure } from '@/features/ledger/Figure';
 
 const BADGE: Record<Status, { tone: Tone; text: string }> = { good: { tone: 'success', text: 'On track' }, watch: { tone: 'warning', text: 'Watch' }, bad: { tone: 'danger', text: 'Act' } };
@@ -241,8 +241,7 @@ export function GroupReport({ people }: { people: Person[] }) {
 
       {isAdmin && members ? (
         <section aria-labelledby="gr-follow" className="grid gap-3">
-          <h2 id="gr-follow" className="text-xl font-semibold text-fg">Follow-up list</h2>
-          <p className="-mt-1 text-sm text-muted">Members the committee may want to check in with. Based on the statements, not on anything said in the chat.</p>
+          <h2 id="gr-follow" className="flex items-center gap-1 text-xl font-semibold text-fg">Follow-up list <InfoTip label="Follow-up list">Members the committee may want to check in with, based on their statements.</InfoTip></h2>
           {follow.length === 0 ? (
             <p className="text-sm text-muted">Nobody needs follow-up right now.</p>
           ) : (
@@ -271,7 +270,7 @@ export function GroupReport({ people }: { people: Person[] }) {
 
 function Loading() {
   return (
-    <div role="status" className="grid gap-3">
+    <div key="loading" role="status" className="grid gap-3">
       <span className="sr-only">Loading the group report</span>
       <Skeleton className="h-24" />
       <Skeleton className="h-64" />

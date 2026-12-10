@@ -49,7 +49,7 @@ test('a request that has been served shows what was sent, not a button', () => {
 
 test('Send a loan opens an empty sheet for a loan nobody requested', async () => {
   renderSection([]);
-  expect(screen.getByText('No borrowing requests this month.')).toBeInTheDocument();
+  expect(screen.getByText('No borrowing requests or loans this month.')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Send a loan' }));
   expect(screen.getByLabelText('Member')).toHaveValue('');
   expect(screen.getByLabelText('Amount')).toHaveValue('');
@@ -69,7 +69,7 @@ test('loans sent this month are listed with their terms and any stored warning',
 
 test('nothing sent yet says so', () => {
   renderSection([]);
-  expect(screen.getByText('No loans sent yet this month.')).toBeInTheDocument();
+  expect(screen.getByText('No borrowing requests or loans this month.')).toBeInTheDocument();
 });
 
 test('loading and failure of the loans query', async () => {

@@ -10,7 +10,8 @@ type Props = { title: string; subtitle?: ReactNode; loadingLabel: string; querie
 /** The frame every member screen shares: unlinked message, error with retry, labelled skeleton, then the content. */
 export function MemberScreen({ title, subtitle, loadingLabel, queries, children }: Props) {
   const { member } = useGroup();
-  const header = <PageHeader title={title} subtitle={subtitle} />;
+  // The nbsp keeps the subtitle line's height while the data that fills it loads.
+  const header = <PageHeader title={title} subtitle={subtitle ?? '\u00A0'} />;
 
   if (!member) {
     return (
@@ -38,7 +39,7 @@ export function MemberScreen({ title, subtitle, loadingLabel, queries, children 
     return (
       <>
         {header}
-        <div role="status" className="grid gap-3">
+        <div key="loading" role="status" className="grid gap-3">
           <span className="sr-only">{loadingLabel}</span>
           <Skeleton className="h-28" />
           <Skeleton className="h-56" />
