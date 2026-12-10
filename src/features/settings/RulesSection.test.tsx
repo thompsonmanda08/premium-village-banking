@@ -13,7 +13,7 @@ const { RulesForm, RulesSection } = await import('./RulesSection');
 
 const cycle = {
   id: 'c1', label: 'Cycle 2026', starts_on: '2026-02-15', ends_on: '2027-02-15', payout_on: '2027-02-06', status: 'active',
-  rules: { min_saving: 250, membership_fee: 50, penalty_per_day: 50, loan_rate: 0.15, excess_rate: 0.1, window_open_day: 5, window_close_day: 7, loan_multiples: [], tenor_bands: [] },
+  rules: { min_saving: 250, membership_fee: 50, penalty_per_day: 50, loan_rate: 0.15, excess_rate: 0.1, window_open_day: 5, window_close_day: 7, closing_months: 3, loan_multiples: [], tenor_bands: [] },
 };
 
 const Wrap = ({ children, client }: { children: React.ReactNode; client?: QueryClient }) => (

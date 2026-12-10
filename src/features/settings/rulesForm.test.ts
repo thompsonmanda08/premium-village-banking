@@ -4,7 +4,7 @@ import { toFormValues, validateRules, type RulesFormValues } from './rulesForm';
 const valid: RulesFormValues = {
   label: 'Cycle 2027', starts_on: '2027-02-15', ends_on: '2028-02-15', payout_on: '2028-02-05',
   min_saving: '250', membership_fee: '50', penalty_per_day: '50', loan_rate_pct: '15', excess_rate_pct: '10',
-  window_open_day: '5', window_close_day: '7',
+  window_open_day: '5', window_close_day: '7', closing_months: '3',
 };
 
 test('accepts the constitution values', () => expect(validateRules(valid)).toEqual({}));
@@ -36,8 +36,14 @@ test('percentages stay between 0 and 100', () => expect(validateRules({ ...valid
 test('toFormValues turns rates into clean percentages', () => {
   const v = toFormValues({
     label: 'Cycle 2027', starts_on: '2027-02-15', ends_on: '2028-02-15', payout_on: '2028-02-05',
-    rules: { min_saving: 250, membership_fee: 50, penalty_per_day: 50, loan_rate: 0.15, excess_rate: 0.1, window_open_day: 5, window_close_day: 7 },
+    rules: { min_saving: 250, membership_fee: 50, penalty_per_day: 50, loan_rate: 0.15, excess_rate: 0.1, window_open_day: 5, window_close_day: 7, closing_months: 3 },
   });
   expect(v.loan_rate_pct).toBe('15');
   expect(v.excess_rate_pct).toBe('10');
+  expect(v.closing_months).toBe('3');
+});
+
+test('closing months are a whole number from 0 to 12', () => {
+  for (const bad of ['-1', '13', '2.5', '', 'abc']) expect(validateRules({ ...valid, closing_months: bad }).closing_months, bad).toBeDefined();
+  for (const ok of ['0', '3', '12']) expect(validateRules({ ...valid, closing_months: ok }).closing_months, ok).toBeUndefined();
 });

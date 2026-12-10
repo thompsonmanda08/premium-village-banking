@@ -46,6 +46,12 @@ const GROUPS: Array<{ title: string; fields: Field[] }> = [
       { key: 'window_close_day', label: 'Declarations close on day', hint: 'The day of the month they close; later ones are late.', inputMode: 'numeric' },
     ],
   },
+  {
+    title: 'End of the cycle',
+    fields: [
+      { key: 'closing_months', label: 'Closing months', hint: 'The last months of the cycle, for repaying before the payout. Members can still save, but no new loans are given and no excess is charged.', inputMode: 'numeric' },
+    ],
+  },
 ];
 
 export function RulesForm({ cycle, locked }: { cycle: CycleWithRules & { rules: NonNullable<CycleWithRules['rules']> }; locked: boolean }) {
@@ -69,6 +75,7 @@ export function RulesForm({ cycle, locked }: { cycle: CycleWithRules & { rules: 
           excess_rate: Number(values.excess_rate_pct) / 100,
           window_open_day: Number(values.window_open_day),
           window_close_day: Number(values.window_close_day),
+          closing_months: Number(values.closing_months),
         })
         .eq('cycle_id', cycle.id)
         .select('cycle_id'),

@@ -22,6 +22,8 @@ begin
 
   c := private.create_cycle(g, 'Ledger 2026', date '2026-02-15', date '2027-02-15', date '2027-02-06');
   update cycles set status = 'active' where id = c;
+  -- No closing months: these tests lend and charge excess up to the end. 27_closing_months.sql tests the default of 3.
+  update cycle_rules set closing_months = 0 where cycle_id = c;
   perform tests.remember('lcycle', c);
   insert into periods (group_id, cycle_id, month_index, label, starts_on, deadline)
   select g, c, i, to_char(m, 'Mon YYYY'), m, m + 6

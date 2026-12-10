@@ -10,6 +10,7 @@ export type RulesFormValues = {
   excess_rate_pct: string;
   window_open_day: string;
   window_close_day: string;
+  closing_months: string;
 };
 
 type CycleInput = {
@@ -17,7 +18,7 @@ type CycleInput = {
   starts_on: string;
   ends_on: string;
   payout_on: string;
-  rules: { min_saving: number; membership_fee: number; penalty_per_day: number; loan_rate: number; excess_rate: number; window_open_day: number; window_close_day: number };
+  rules: { min_saving: number; membership_fee: number; penalty_per_day: number; loan_rate: number; excess_rate: number; window_open_day: number; window_close_day: number; closing_months: number };
 };
 
 const asPct = (rate: number) => String(Math.round(rate * 10000) / 100);
@@ -35,6 +36,7 @@ export function toFormValues(c: CycleInput): RulesFormValues {
     excess_rate_pct: asPct(c.rules.excess_rate),
     window_open_day: String(c.rules.window_open_day),
     window_close_day: String(c.rules.window_close_day),
+    closing_months: String(c.rules.closing_months),
   };
 }
 
@@ -63,5 +65,7 @@ export function validateRules(f: RulesFormValues): Partial<Record<keyof RulesFor
   if (!(Number.isInteger(open) && open >= 1 && open <= 28)) e.window_open_day = 'Use a day between 1 and 28.';
   if (!(Number.isInteger(close) && close >= 1 && close <= 28)) e.window_close_day = 'Use a day between 1 and 28.';
   else if (close < open) e.window_close_day = 'The window must close on or after it opens.';
+  const closing = num(f.closing_months);
+  if (!(Number.isInteger(closing) && closing >= 0 && closing <= 12)) e.closing_months = 'Use a number of months from 0 to 12.';
   return e;
 }
