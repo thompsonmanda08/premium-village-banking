@@ -12,8 +12,8 @@ import { ReportsPage } from './ReportsPage';
 const TABS = [
   { slug: undefined, label: 'Month', Panel: DeskPage },
   { slug: 'members', label: 'Members', Panel: MembersPage },
-  { slug: 'pool', label: 'Pool', Panel: PoolPage },
-  { slug: 'close', label: 'Close', Panel: ClosePage },
+  { slug: 'pool', label: 'Payouts', Panel: PoolPage },
+  { slug: 'close', label: 'Month end', Panel: ClosePage },
   { slug: 'reports', label: 'Reports', Panel: ReportsPage },
 ] as const;
 

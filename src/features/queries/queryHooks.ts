@@ -10,9 +10,9 @@ export type OpenQuery = FigureQuery & { short_name: string };
 export const QUERY_FIELDS = {
   cum_savings: 'Total saved',
   closing_owed: 'Closing balance',
-  next_minimum: 'Next minimum',
-  excess_charged: 'Excess charged',
-  interest_earned_to_date: 'Interest earned to date',
+  next_minimum: 'Minimum to pay next month',
+  excess_charged: 'Interest on idle cash',
+  interest_earned_to_date: 'Interest earned so far',
   paid_total: 'Paid in total',
 } as const;
 export type QueryField = keyof typeof QUERY_FIELDS;

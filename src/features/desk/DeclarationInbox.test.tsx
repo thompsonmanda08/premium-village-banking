@@ -23,7 +23,7 @@ test('groups live declarations by status with counts, naming each member', () =>
     declaration({ id: 'd2', member_id: 'm2', status: 'returned', return_reason: 'Amount unclear' }),
     declaration({ id: 'd3', member_id: 'm1', status: 'approved', saving: 300 }),
   ]);
-  expect(screen.getByRole('heading', { name: 'Waiting (1)' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Waiting for your approval (1)' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Returned (1)' })).toBeInTheDocument();
   expect(screen.getByText('Approved (1)')).toBeInTheDocument();
   const waiting = screen.getAllByRole('listitem')[0]!;

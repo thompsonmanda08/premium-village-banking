@@ -41,8 +41,8 @@ test('headline figures come from the latest statement and name its month', () =>
   expect(screen.getByText('As at Sep 2026')).toBeInTheDocument();
   expect(screen.getByText('Total saved').parentElement).toHaveTextContent('K 2,500');
   expect(screen.getByText('You owe').parentElement).toHaveTextContent('K 700');
-  expect(screen.getByText('Next minimum').parentElement).toHaveTextContent('K 300');
-  expect(screen.getByText('Interest earned to date').parentElement).toHaveTextContent('K 41.50');
+  expect(screen.getByText('Minimum to pay next month').parentElement).toHaveTextContent('K 300');
+  expect(screen.getByText('Interest earned so far').parentElement).toHaveTextContent('K 41.50');
 });
 
 test('months are listed newest first, each with its breakdown, hiding lines that are zero', () => {
@@ -131,7 +131,7 @@ test('your questions: every month, newest first, with the reply or a wait, even 
   expect(rows[0]).toHaveTextContent('Your question: Not what I paid');
   expect(rows[0]).toHaveTextContent('Waiting for a reply');
   expect(rows[1]).toHaveTextContent('Aug 2026');
-  expect(rows[1]).toHaveTextContent('Next minimum');
+  expect(rows[1]).toHaveTextContent('Minimum to pay next month');
   expect(rows[1]).toHaveTextContent('Reply: Checked, it is right');
 });
 

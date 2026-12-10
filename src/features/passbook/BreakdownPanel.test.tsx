@@ -23,9 +23,9 @@ test('asks for the breakdown of that member and month', async () => {
 test('shows the three parts and their total', async () => {
   show(closed);
   expect((await screen.findByText('Instalments due')).nextElementSibling).toHaveTextContent('K 400');
-  expect(screen.getByText('Excess charged').nextElementSibling).toHaveTextContent('K 50');
-  expect(screen.getByText('Earlier shortfall').nextElementSibling).toHaveTextContent('K 30');
-  expect(screen.getByText('Next minimum').nextElementSibling).toHaveTextContent('K 480');
+  expect(screen.getByText('Interest on idle cash').nextElementSibling).toHaveTextContent('K 50');
+  expect(screen.getByText('Unpaid from earlier months').nextElementSibling).toHaveTextContent('K 30');
+  expect(screen.getByText('Minimum to pay next month').nextElementSibling).toHaveTextContent('K 480');
   expect(screen.queryByText(/Capped to what you owe|Nothing owed/)).toBeNull();
 });
 

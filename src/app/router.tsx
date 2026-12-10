@@ -57,7 +57,7 @@ export const router = createBrowserRouter([
                   { path: 'rules', element: <Navigate to="/group/rules" replace /> },
                   { path: 'report/:month?', element: <ReportRedirect /> },
                   page('account', 'Account', <AccountPage />),
-                  page('settings/:tab?', 'Group settings', <SettingsPage />),
+                  page('settings/:tab?', 'Settings', <SettingsPage />),
                   page('*', 'Not found', <NotFound />),
                 ],
               },

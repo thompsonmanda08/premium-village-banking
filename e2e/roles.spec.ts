@@ -35,7 +35,7 @@ test.describe('roles', () => {
     const nav = page.getByRole('navigation', { name: navName(info.project.name) });
     await expect(nav.getByRole('link', { name: 'Plan' })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Desk' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Group settings' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Settings' })).toHaveCount(0);
     await page.goto('/desk');
     await expect(page.getByText('This page is for admins')).toBeVisible();
   });
@@ -44,7 +44,7 @@ test.describe('roles', () => {
     await signIn(page, admin);
     const nav = page.getByRole('navigation', { name: navName(info.project.name) });
     await expect(nav.getByRole('link', { name: 'Desk' })).toBeVisible();
-    await page.getByRole('link', { name: 'Group settings' }).first().click();
+    await page.getByRole('link', { name: 'Settings' }).first().click();
     await expect(page).toHaveURL(/\/settings\/general$/);
     await page.getByRole('link', { name: 'Members' }).click();
     await expect(page).toHaveURL(/\/settings\/members$/);

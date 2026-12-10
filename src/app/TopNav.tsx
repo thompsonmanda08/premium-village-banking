@@ -45,8 +45,8 @@ export function TopNav() {
             <NavLink
               to="/settings"
               viewTransition
-              aria-label="Group settings"
-              title="Group settings"
+              aria-label="Settings"
+              title="Settings"
               className={({ isActive }) => cn(round, isActive ? 'border-transparent bg-accent-solid text-on-accent' : 'border-line bg-surface text-muted hover:text-fg')}
             >
               <Settings aria-hidden className="size-5" />

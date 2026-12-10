@@ -21,7 +21,7 @@ function breakdown(s: StatementRow): Array<{ label: string; value: number }> {
     { label: 'Saved this month', value: s.saving },
     { label: 'Loan sent', value: s.loan_principal_sent },
     { label: 'Loan interest charged', value: s.loan_interest_charged },
-    { label: 'Excess charged', value: s.excess_charged },
+    { label: 'Interest on idle cash', value: s.excess_charged },
     { label: 'Penalties charged', value: s.penalties_charged },
     { label: 'Paid in total', value: s.paid_total },
     { label: 'Paid to excess', value: s.paid_to_excess },
@@ -61,8 +61,8 @@ export function PassbookPage() {
               value={money(owedFigure(latest.statement.closing_owed).amount)}
               note={`At close of ${latest.period.label}`}
             />
-            <Figure label="Next minimum" value={money(latest.statement.next_minimum)} />
-            <Figure label="Interest earned to date" value={money(latest.statement.interest_earned_to_date)} />
+            <Figure label="Minimum to pay next month" value={money(latest.statement.next_minimum)} />
+            <Figure label="Interest earned so far" value={money(latest.statement.interest_earned_to_date)} />
           </div>
         ) : (
           <EmptyState icon={<BookOpen className="size-7" />} title="No statements yet">

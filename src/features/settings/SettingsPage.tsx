@@ -24,7 +24,7 @@ export function SettingsPage() {
 
   return (
     <div>
-      <PageHeader title="Group settings" subtitle={group.name} />
+      <PageHeader title="Settings" subtitle={group.name} />
       <TabBar label="Settings sections" tabs={SETTINGS_TABS.map((t) => ({ to: `/settings/${t.slug}`, label: t.label }))} />
       <Panel />
     </div>

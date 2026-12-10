@@ -31,7 +31,7 @@ export function PlanPage() {
               value={money(owedFigure(latest.statement.closing_owed).amount)}
               note={`At close of ${latest.period.label}`}
             />
-            <Figure label="Next minimum" value={money(latest.statement.next_minimum)} />
+            <Figure label="Minimum to pay next month" value={money(latest.statement.next_minimum)} />
           </div>
         ) : (
           <p className="rounded-xl bg-surface-2 px-4 py-3 text-sm text-muted lg:col-span-2">Your first statement appears when the treasurer closes a month.</p>

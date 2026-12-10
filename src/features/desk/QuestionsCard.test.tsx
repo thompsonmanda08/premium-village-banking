@@ -24,7 +24,7 @@ beforeEach(() => {
 test('lists each open question with who, which figure and the note', () => {
   renderLedger(<QuestionsCard />, { isAdmin: true });
   expect(screen.getByText('Eve')).toBeInTheDocument();
-  expect(screen.getByText('Next minimum · Sep 2026')).toBeInTheDocument();
+  expect(screen.getByText('Minimum to pay next month · Sep 2026')).toBeInTheDocument();
   expect(screen.getByText('Looks high')).toBeInTheDocument();
   expect(screen.getByText('Ann')).toBeInTheDocument();
   expect(screen.getByText('Not what I paid')).toBeInTheDocument();
@@ -33,8 +33,8 @@ test('lists each open question with who, which figure and the note', () => {
 test('each question names the month of the figure', () => {
   open.mockReturnValue({ data: [q(), q({ id: 'q2', period_id: 'p7', short_name: 'Ann' })], isPending: false, isError: false });
   renderLedger(<QuestionsCard />, { isAdmin: true });
-  expect(screen.getByText('Next minimum · Sep 2026')).toBeInTheDocument();
-  expect(screen.getByText('Next minimum · Aug 2026')).toBeInTheDocument();
+  expect(screen.getByText('Minimum to pay next month · Sep 2026')).toBeInTheDocument();
+  expect(screen.getByText('Minimum to pay next month · Aug 2026')).toBeInTheDocument();
 });
 
 test('answering sends the trimmed reply for that question', async () => {

@@ -28,7 +28,7 @@ test('shows what you owe and the next minimum from the latest statement', () => 
   renderLedger(<PlanPage />);
   expect(screen.getByText('As at Sep 2026')).toBeInTheDocument();
   expect(screen.getByText('You owe').parentElement).toHaveTextContent('K 700');
-  expect(screen.getByText('Next minimum').parentElement).toHaveTextContent('K 300');
+  expect(screen.getByText('Minimum to pay next month').parentElement).toHaveTextContent('K 300');
 });
 
 test('open loans list their scheduled instalments by month, leave out closed months, and never total them', () => {
