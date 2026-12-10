@@ -26,7 +26,8 @@ select throws_ok($$select amend_cycle(tests.id('lcycle'), date '2027-03-15', dat
   'P0001', 'reason_required', 'a reason is required');
 select throws_ok($$select amend_cycle(tests.id('lcycle'), date '2027-03-15', date '2027-03-20', 10, '[]', 'x')$$,
   'P0001', 'invalid_date', 'the payout cannot fall after the end');
-select throws_ok($$select amend_cycle(tests.id('lcycle'), date '2026-12-01', date '2026-11-30', 9, '[]', 'x')$$,
+-- Ending mid-November leaves nine months (Feb to Oct), but November has opened.
+select throws_ok($$select amend_cycle(tests.id('lcycle'), date '2026-11-15', date '2026-11-10', 9, '[]', 'x')$$,
   'P0001', 'invalid_date', 'the end cannot drop a month that has opened');
 select throws_ok($$select amend_cycle(tests.id('lcycle'), date '2027-03-15', date '2027-03-08', 8, '[]', 'x')$$,
   'P0001', 'invalid_month', 'the last earning month cannot rewrite a closed month');

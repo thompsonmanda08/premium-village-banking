@@ -477,8 +477,9 @@ begin
   end if;
   if jsonb_typeof(p_loan_multiples) is distinct from 'array'
      or exists (select 1 from jsonb_array_elements(p_loan_multiples) x
-                where jsonb_typeof(x -> 'from_month') <> 'number' or jsonb_typeof(x -> 'to_month') <> 'number'
-                   or jsonb_typeof(x -> 'multiple') <> 'number' or (x ->> 'multiple')::numeric < 0) then
+                where jsonb_typeof(x -> 'from_month') is distinct from 'number'
+                   or jsonb_typeof(x -> 'to_month') is distinct from 'number'
+                   or jsonb_typeof(x -> 'multiple') is distinct from 'number' or (x ->> 'multiple')::numeric < 0) then
     raise exception 'invalid_amount' using errcode = 'P0001';
   end if;
   select * into v_r from cycle_rules where cycle_id = p_cycle for update;
