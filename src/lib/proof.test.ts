@@ -2,7 +2,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 
 const session = vi.hoisted(() => ({ value: { access_token: 'tok' } as { access_token: string } | null }));
 vi.mock('./supabase', () => ({ supabase: { auth: { getSession: async () => ({ data: { session: session.value } }) } } }));
-const { prepareProof, uploadProof, MAX_PROOF_BYTES } = await import('./proof');
+const { prepareProof, uploadProof, fetchProof, MAX_PROOF_BYTES } = await import('./proof');
 
 const fetchMock = vi.fn();
 beforeEach(() => {
@@ -41,4 +41,29 @@ test('upload failures keep the server’s code, and a dropped connection is uplo
   await expect(uploadProof('p1', 'm1', file('image/jpeg'))).rejects.toMatchObject({ code: 'upload_failed' });
   session.value = null;
   await expect(uploadProof('p1', 'm1', file('image/jpeg'))).rejects.toMatchObject({ code: 'not_signed_in' });
+});
+
+test('a photo is shrunk to a 1600px JPEG on the long side', async () => {
+  const draw = vi.fn();
+  vi.stubGlobal('createImageBitmap', async () => ({ width: 3200, height: 1600 }));
+  const jpeg = new Blob(['j'], { type: 'image/jpeg' });
+  const spy = vi.spyOn(document, 'createElement').mockImplementation(
+    () => ({ getContext: () => ({ drawImage: draw }), toBlob: (cb: (b: Blob) => void) => cb(jpeg) }) as unknown as HTMLCanvasElement,
+  );
+  try {
+    expect(await prepareProof(file('image/png'))).toBe(jpeg);
+    expect(draw).toHaveBeenCalledWith(expect.anything(), 0, 0, 1600, 800);
+  } finally {
+    spy.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+test('fetchProof returns a blob URL, and a refused fetch is proof_failed', async () => {
+  URL.createObjectURL = vi.fn(() => 'blob:x');
+  fetchMock.mockResolvedValue(new Response('%PDF', { headers: { 'Content-Type': 'application/pdf' } }));
+  expect(await fetchProof('id 1')).toEqual({ url: 'blob:x', type: 'application/pdf' });
+  expect(fetchMock.mock.calls[0]![0]).toBe('/api/proof?id=id%201');
+  fetchMock.mockResolvedValue(new Response(null, { status: 403 }));
+  await expect(fetchProof('id')).rejects.toMatchObject({ code: 'proof_failed' });
 });

@@ -61,5 +61,12 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}', 'api/**/*.test.ts', 'scripts/**/*.test.mjs', 'api/**/*.test.ts'],
     env: { VITE_SUPABASE_URL: 'http://localhost:54321', VITE_SUPABASE_ANON_KEY: 'test-anon-key' },
     alias: { 'virtual:pwa-register/react': fileURLToPath(new URL('./src/test/pwaRegisterStub.ts', import.meta.url)) },
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}', 'api/**/*.ts'],
+      exclude: ['**/*.test.*', '**/*.d.ts', 'src/test/**', 'src/main.tsx', 'src/lib/database.types.ts'],
+      reporter: ['text-summary', 'json-summary', 'text'],
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+    },
   },
 });

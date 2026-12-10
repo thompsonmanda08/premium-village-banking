@@ -45,3 +45,4 @@ supabase/functions/.env
 # Session transcripts and generated review dumps can embed private group data: never commit.
 /docs/context.md
 /semantic-review/
+coverage/
