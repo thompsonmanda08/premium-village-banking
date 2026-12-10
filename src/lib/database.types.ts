@@ -27,14 +27,14 @@ isOneToOne: false
                   ]
                 },"cycle_rules": {
                   Row: {
-                    "created_at": string,"cycle_id": string,"excess_rate": number,"last_earning_month": number | null,"loan_multiples": NonNullable<Json>,"loan_rate": number,"membership_fee": number,"min_saving": number,"penalty_per_day": number,"tenor_bands": NonNullable<Json>,"window_close_day": number,"window_open_day": number
+                    "created_at": string,"closing_months": number,"cycle_id": string,"excess_rate": number,"last_earning_month": number | null,"loan_multiples": NonNullable<Json>,"loan_rate": number,"membership_fee": number,"min_saving": number,"penalty_per_day": number,"tenor_bands": NonNullable<Json>,"window_close_day": number,"window_open_day": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"cycle_id": string,"excess_rate"?: number,"last_earning_month"?: number | null,"loan_multiples": NonNullable<Json>,"loan_rate"?: number,"membership_fee"?: number,"min_saving"?: number,"penalty_per_day"?: number,"tenor_bands": NonNullable<Json>,"window_close_day"?: number,"window_open_day"?: number
+                    "created_at"?: string,"closing_months"?: number,"cycle_id": string,"excess_rate"?: number,"last_earning_month"?: number | null,"loan_multiples": NonNullable<Json>,"loan_rate"?: number,"membership_fee"?: number,"min_saving"?: number,"penalty_per_day"?: number,"tenor_bands": NonNullable<Json>,"window_close_day"?: number,"window_open_day"?: number
                   }
                   Update: {
-                    "created_at"?: string,"cycle_id"?: string,"excess_rate"?: number,"last_earning_month"?: number | null,"loan_multiples"?: NonNullable<Json>,"loan_rate"?: number,"membership_fee"?: number,"min_saving"?: number,"penalty_per_day"?: number,"tenor_bands"?: NonNullable<Json>,"window_close_day"?: number,"window_open_day"?: number
+                    "created_at"?: string,"closing_months"?: number,"cycle_id"?: string,"excess_rate"?: number,"last_earning_month"?: number | null,"loan_multiples"?: NonNullable<Json>,"loan_rate"?: number,"membership_fee"?: number,"min_saving"?: number,"penalty_per_day"?: number,"tenor_bands"?: NonNullable<Json>,"window_close_day"?: number,"window_open_day"?: number
                   }
                   Relationships: [
                     {
