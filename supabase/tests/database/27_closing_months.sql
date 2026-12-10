@@ -13,14 +13,17 @@ select is(private.last_earning_month(tests.id('lcycle')), 9, 'twelve months less
 
 -- October (month 9) still lends.
 select tests.ledger_jump(9);
-select tests.ledger_pay('Gus', 9, 12000, 0);
+select tests.ledger_pay('Gus', 9, 12000, 5000);  -- pays more than his excess
+select tests.ledger_pay('Kim', 9, 1000, 0);      -- pays none of hers
 select tests.login_as(tests.id('admin'));
 select ok((loan_check(tests.lm('Gus'), 1000) ->> 'loans_open')::boolean, 'loans are open in month 9');
 select tests.keep('oct', close_month(tests.lp(9)));
 reset role;
--- October is charged excess, but November is a closing month: the minimum for November carries none of it.
+-- November is a closing month: its minimum has no excess estimate, only what is still unpaid.
 select ok(tests.fig('oct', 'Gus', 'excess_charged') > 0, 'the last earning month is charged excess');
-select is(tests.fig('oct', 'Gus', 'next_minimum'), 0::numeric, 'and the next minimum, for a closing month, adds no excess');
+select is(tests.fig('oct', 'Gus', 'next_minimum'), 0::numeric, 'paid in full: no excess estimate for a closing month');
+select ok(tests.fig('oct', 'Kim', 'excess_charged') > 0, 'Kim is charged her share');
+select is(tests.fig('oct', 'Kim', 'next_minimum'), tests.fig('oct', 'Kim', 'excess_charged'), 'unpaid excess stays in the minimum');
 
 -- November (month 10) is the first closing month.
 select tests.ledger_jump(10);
