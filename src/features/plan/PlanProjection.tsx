@@ -9,7 +9,7 @@ import { parseKwacha } from '@/features/ledger/money';
 import { project } from '@/features/ledger/projection';
 import { useCycleRules, useGroupStatements } from '@/features/ledger/queries';
 import { money } from '@/lib/format';
-import { Button, Card, Skeleton, TextField } from '@/ui';
+import { Button, Card, InfoTip, Skeleton, TextField } from '@/ui';
 
 const COMPARE = [250, 500, 1000, 2000, 5000];
 // Used only if the rules row cannot be read: the constitution's rates.
@@ -67,8 +67,7 @@ export function PlanProjection({ statements, periods }: { statements: StatementR
     <Card>
       <section aria-labelledby="proj-heading" className="grid gap-4">
         <div>
-          <h2 id="proj-heading" className="text-lg font-semibold text-fg">Project my savings</h2>
-          <p className="mt-0.5 text-sm text-muted">Change the numbers to see what you would receive when the cycle pays out.</p>
+          <h2 id="proj-heading" className="flex items-center gap-1 text-lg font-semibold text-fg">Project my savings <InfoTip label="Project my savings">Change the numbers to see what you would receive when the cycle pays out.</InfoTip></h2>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <TextField label="I save each month (K)" error={bad.monthly ? BAD : undefined} inputMode="decimal" value={v.monthly} onChange={set('monthly')} />

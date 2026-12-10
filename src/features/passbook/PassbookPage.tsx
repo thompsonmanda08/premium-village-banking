@@ -1,5 +1,4 @@
 import { BookOpen } from 'lucide-react';
-import { useState } from 'react';
 import { Link } from 'react-router';
 import { useGroup } from '@/features/group/GroupContext';
 import { Figure } from '@/features/ledger/Figure';
@@ -9,7 +8,6 @@ import { MyCharts } from '@/features/ledger/MyCharts';
 import { currentPeriod, lastClosed } from '@/features/ledger/model';
 import { useLedgerCycle, useMyStatements } from '@/features/ledger/queries';
 import { reportPath } from '@/features/report/reportQueries';
-import { QueryFigureSheet } from '@/features/queries/QueryFigureSheet';
 import { fieldLabel, useMyQueries } from '@/features/queries/queryHooks';
 import { friendlyError } from '@/lib/errors';
 import { money } from '@/lib/format';
@@ -43,7 +41,6 @@ export function PassbookPage() {
   const open = currentPeriod(periods);
   const closed = lastClosed(periods);
   const myQueries = useMyQueries(member?.id);
-  const [reporting, setReporting] = useState(false);
 
   return (
     <MemberScreen
@@ -73,8 +70,6 @@ export function PassbookPage() {
         {latest && member ? (
           <>
             <BreakdownPanel memberId={member.id} periodId={latest.period.id} />
-            <Button variant="secondary" fullWidth onClick={() => setReporting(true)}>Report a figure</Button>
-            {reporting ? <QueryFigureSheet periodId={latest.period.id} field="cum_savings" open onClose={() => setReporting(false)} /> : null}
           </>
         ) : null}
 

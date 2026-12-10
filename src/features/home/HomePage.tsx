@@ -3,6 +3,8 @@ import { Link } from 'react-router';
 import { useGroup } from '@/features/group/GroupContext';
 import { useGroupMembers } from '@/features/group/GroupPage';
 import { useCycles } from '@/features/cycles/useCycles';
+import { latestStatement } from '@/features/ledger/memberViews';
+import { useLedgerCycle, useMyStatements } from '@/features/ledger/queries';
 import { daysBetween, pickCurrentCycle, upcomingDates } from '@/lib/calendar';
 import { friendlyError } from '@/lib/errors';
 import { formatDate, localISODate, money, rate } from '@/lib/format';
@@ -32,6 +34,9 @@ export function HomePage() {
   const status = cycle ? STATUS[cycle.status] ?? STATUS.planned! : null;
   const refetch = () => void cycles.refetch();
   const active = members.data?.filter((m) => m.status === 'active');
+  const ledger = useLedgerCycle(group.id);
+  const mine = useMyStatements(member?.id);
+  const latest = latestStatement(mine.data ?? [], ledger.data?.periods ?? []);
 
   return (
     <>
@@ -78,13 +83,18 @@ export function HomePage() {
         <div className="grid gap-4 md:gap-5">
           <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
             <StatTile label="Payout day" value={formatDate(cycle.payout_on)} note={payoutNote(today, cycle.payout_on)} to="/passbook/plan" linkLabel="Open your plan" />
-            <StatTile
-              label="Minimum saving"
-              value={cycle.rules ? money(cycle.rules.min_saving) : '—'}
-              note={cycle.rules ? 'a month' : 'Not set yet'}
-              to="/declare"
-              linkLabel="Open your declaration"
-            />
+            {latest ? (
+              // What the member needs to pay next: their own figure beats the group's rule.
+              <StatTile label="Minimum to pay next month" value={money(latest.statement.next_minimum)} note={`As at ${latest.period.label}`} to="/declare" linkLabel="Open your declaration" />
+            ) : (
+              <StatTile
+                label="Minimum saving"
+                value={cycle.rules ? money(cycle.rules.min_saving) : '—'}
+                note={cycle.rules ? 'a month' : 'Not set yet'}
+                to="/declare"
+                linkLabel="Open your declaration"
+              />
+            )}
             <StatTile
               label="Loan interest"
               value={cycle.rules ? rate(cycle.rules.loan_rate) : '—'}

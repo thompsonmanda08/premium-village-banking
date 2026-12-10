@@ -62,7 +62,7 @@ test('Add a penalty opens an empty sheet with a member to choose', async () => {
 test('nothing to suggest says so', () => {
   hooks.suggestions.mockReturnValue(ok([]));
   renderSection();
-  expect(screen.getByText('Nothing to suggest right now.')).toBeInTheDocument();
+  expect(screen.getByText('No penalties to suggest or applied this month.')).toBeInTheDocument();
 });
 
 test('penalties applied this month are listed with their ground and reason, and flagged when corrected', () => {

@@ -1,5 +1,4 @@
 import { screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { renderLedger, statement, year } from '@/features/ledger/testFixtures';
 
@@ -108,13 +107,12 @@ test('a member without a profile is handled by the shared frame', () => {
   expect(screen.getByText('Your account isn’t linked to a member')).toBeInTheDocument();
 });
 
-test('the breakdown and one report button appear for the latest statement', async () => {
+test('the breakdown appears for the latest statement', async () => {
   hooks.statements.mockReturnValue(ok([statement({ id: 's8', period_id: 'p8' })]));
   renderLedger(<PassbookPage />);
   expect(screen.getByText('Breakdown for m1 in p8')).toBeInTheDocument();
   expect(screen.queryByText(/^Question sheet/)).toBeNull();
-  await userEvent.click(screen.getByRole('button', { name: 'Report a figure' }));
-  expect(screen.getByText('Question sheet: cum_savings in p8')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Report a figure' })).toBeNull(); // it lives in the tabbed page header now
 });
 
 const fq = (o = {}) => ({ id: 'q1', created_at: '2026-09-10T08:00:00Z', group_id: 'g1', period_id: 'p7', member_id: 'm1', field: 'next_minimum', note: 'Looks high', status: 'answered', reply: 'Checked, it is right', answered_by: 'u1', answered_at: '2026-09-11T08:00:00Z', ...o });
