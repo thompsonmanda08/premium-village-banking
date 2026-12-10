@@ -209,9 +209,10 @@ export function AccountPage() {
     <>
       <PageHeader title="Account" subtitle={group.name} />
       {resetting ? <div className="mb-4"><Alert tone="info">Choose a new password below.</Alert></div> : null}
-      <div className="grid items-start gap-4 md:grid-cols-[minmax(16rem,20rem)_1fr]">
-        <Card className="flex items-center gap-4">
-          <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-accent-solid text-lg font-bold text-on-accent">
+      <div className="grid gap-4 md:grid-cols-[minmax(16rem,22rem)_1fr]">
+        <div className="contents md:col-start-1 md:row-span-2 md:flex md:flex-col md:gap-4">
+        <Card className="flex items-center gap-3 max-md:order-1">
+          <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-accent-solid text-lg font-bold text-on-accent">
             {initials(name)}
           </span>
           <dl className="min-w-0">
@@ -222,9 +223,7 @@ export function AccountPage() {
           </dl>
         </Card>
 
-        <SignInMethodsCard />
-
-        <Card className="grid gap-3">
+        <Card className="grid gap-3 max-md:order-4">
           <h2 className="text-lg font-semibold text-fg">Appearance</h2>
           <ThemeChoice />
           <Link to="/terms" className="-mx-2 mt-1 flex min-h-12 items-center justify-between gap-3 rounded-xl px-2 text-base font-medium text-fg transition duration-150 hover:bg-surface-2 active:scale-[.98]">
@@ -232,15 +231,19 @@ export function AccountPage() {
             <ChevronRight aria-hidden className="size-5 text-muted" />
           </Link>
         </Card>
+        <Button className="max-md:order-5 md:mt-auto" variant="secondary" fullWidth isLoading={pending} leftIcon={<LogOut className="size-5" />} onClick={() => void signOut()}>
+          Sign out
+        </Button>
+        </div>
 
-        <PasswordCard
-          resetting={resetting}
-          onSaved={() => setParams((p) => { const next = new URLSearchParams(p); next.delete('reset'); return next; }, { replace: true })}
-        />
+        <div className="max-md:order-2 md:col-start-2 md:row-start-1"><SignInMethodsCard /></div>
+        <div className="max-md:order-3 md:col-start-2 md:row-start-2">
+          <PasswordCard
+            resetting={resetting}
+            onSaved={() => setParams((p) => { const next = new URLSearchParams(p); next.delete('reset'); return next; }, { replace: true })}
+          />
+        </div>
       </div>
-      <Button className="mt-6 md:w-auto md:min-w-48" variant="secondary" fullWidth isLoading={pending} leftIcon={<LogOut className="size-5" />} onClick={() => void signOut()}>
-        Sign out
-      </Button>
     </>
   );
 }
