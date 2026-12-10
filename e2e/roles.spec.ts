@@ -30,12 +30,18 @@ const navName = (project: string) => (project === 'phone' ? 'Main' : 'Sections')
 test.describe('roles', () => {
   test.skip(!member.email || !member.password || !admin.email || !admin.password, 'E2E credentials are not set');
 
-  test('a member sees Plan but not Desk, and cannot open the desk', async ({ page }, info) => {
+  test('a member sees Passbook but not Desk, and cannot open the desk', async ({ page }, info) => {
     await signIn(page, member);
     const nav = page.getByRole('navigation', { name: navName(info.project.name) });
-    await expect(nav.getByRole('link', { name: 'Plan' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Passbook' })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Desk' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Settings' })).toHaveCount(0);
+    if (info.project.name !== 'phone') {
+      await page.getByRole('button', { name: 'Settings menu' }).click();
+      await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
+      await expect(page.getByRole('menuitem', { name: 'Group settings' })).toHaveCount(0);
+      await page.keyboard.press('Escape');
+    }
     await page.goto('/desk');
     await expect(page.getByText('This page is for admins')).toBeVisible();
   });
@@ -44,7 +50,11 @@ test.describe('roles', () => {
     await signIn(page, admin);
     const nav = page.getByRole('navigation', { name: navName(info.project.name) });
     await expect(nav.getByRole('link', { name: 'Desk' })).toBeVisible();
-    await page.getByRole('link', { name: 'Settings' }).first().click();
+    if (info.project.name === 'phone') await page.getByRole('link', { name: 'Settings' }).first().click();
+    else {
+      await page.getByRole('button', { name: 'Settings menu' }).click();
+      await page.getByRole('menuitem', { name: 'Group settings' }).click();
+    }
     await expect(page).toHaveURL(/\/settings\/general$/);
     await page.getByRole('link', { name: 'Members' }).click();
     await expect(page).toHaveURL(/\/settings\/members$/);
