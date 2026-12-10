@@ -158,7 +158,8 @@ create or replace function tests.admin_calls() returns table (name text, call te
     ('close_month', $c$select close_month(tests.lp(1))$c$),
     ('ledger_check', $c$select ledger_check(tests.id('lg'))$c$),
     ('set_loan_purpose', $c$select set_loan_purpose(gen_random_uuid(), 'business')$c$),
-    ('record_expense', $c$select record_expense(tests.id('lcycle'), 'hosting', 10, date '2026-03-01', 'x')$c$)
+    ('record_expense', $c$select record_expense(tests.id('lcycle'), 'hosting', 10, date '2026-03-01', 'x')$c$),
+    ('amend_cycle', $c$select amend_cycle(tests.id('lcycle'), date '2027-03-15', date '2027-03-08', null, '[]', 'x')$c$)
 $$;
 
 -- Later tasks add helpers above this line.

@@ -22,6 +22,9 @@
     "ledger:import": "node --env-file-if-exists=.env.local scripts/ledger-import.mjs",
     "ledger:check": "node --env-file-if-exists=.env.local scripts/ledger-check.mjs",
     "r2:check": "node --env-file-if-exists=.env.local scripts/r2-check.mjs",
+    "ledger:month": "node --env-file-if-exists=.env.local scripts/ledger-month.mjs",
+    "ledger:load": "node --env-file-if-exists=.env.local scripts/ledger-load-month.mjs",
+    "ledger:sot": "node scripts/ledger-sot.mjs",
     "ledger:figures": "node --env-file-if-exists=.env.local scripts/ledger-figures.mjs"
   },
   "dependencies": {

@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 
 export type OverrideKind =
   | 'correction' | 'waiver' | 'penalty_applied' | 'penalty_waived'
-  | 'loan_over_cap' | 'default_set' | 'default_cleared' | 'deadline_extended';
+  | 'loan_over_cap' | 'default_set' | 'default_cleared' | 'deadline_extended' | 'cycle_amended';
 
 /** In a private group another member's row arrives with the member, amount and reason all null. */
 export type OverrideRow = { at: string; kind: OverrideKind; member_id: string | null; member: string | null; amount: number | null; reason: string | null };
