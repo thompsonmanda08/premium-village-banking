@@ -39,17 +39,16 @@ settings, no approval step.
 
 ### 1. `public.start_cycle` (one migration)
 
-`start_cycle(p_group uuid, p_label text, p_starts_on date, p_months int, p_payout_on date, p_rules jsonb, p_wallets text[])`
+`start_cycle(p_group uuid, p_label text, p_starts_on date, p_ends_on date, p_payout_on date, p_rules jsonb, p_wallets text[])`
 returns the cycle id. It is a security definer and executable by `authenticated`. In one transaction it:
 
 - refuses unless `is_admin(p_group)` (`not_admin`, 42501);
 - refuses if the group already has an `active` cycle (`cycle_already_active`);
 - validates its inputs:
-  - `p_months` is between 3 and 24 and greater than `closing_months`;
+  - the length (`private.cycle_months`) is between 3 and 24 and greater than `closing_months`;
   - `p_starts_on` is no more than 2 months in the past;
   - `p_payout_on` is on or before `ends_on`;
   - at least one non-blank wallet name, with 5 at most (`invalid_body`);
-- sets `ends_on = p_starts_on + p_months months`;
 - inserts the cycle and its `cycle_rules`. The rules use the column defaults, overlaid with the editable keys in
   `p_rules` (`min_saving`, `loan_rate`, `excess_rate`, `penalty_per_day`, `membership_fee`, `window_close_day`,
   `closing_months`). `loan_multiples` and `tenor_bands` use the same defaults as `private.create_cycle`;
@@ -66,9 +65,9 @@ On the Desk, if `useLedgerCycle` returns `cycle: null` and the caller is an admi
 The form has:
 
 - **Cycle name** (default `Cycle <year>`);
-- **First month** (a date);
-- **Number of months** (default 12);
-- **Share-out date** (default: the 8th of the last month);
+- **Starts on** (default: the 1st of next month);
+- **Ends on** (default: 12 months later);
+- **Payout day** (default: the 8th of the last month);
 - **Wallets**: one text field, comma-separated, default `Airtel, MTN`;
 - **Rules**: a collapsed section of the existing `rulesForm` fields, prefilled with the defaults.
 
@@ -79,15 +78,15 @@ On success, invalidate `ledger-cycle` and land on the open month 1.
 Replace "Premium Village Banking" with a neutral product name in:
 
 - `supabase/templates/*.html` and the subjects in `config.toml`;
-- `TermsPage`, `InstallHint` and the `CreateGroupPage` placeholder.
+- `TermsPage`, the `CreateGroupPage` placeholder, the PWA manifest description and README.
 
-Exports already take a name: pass the group's name instead of the constant. The hosted project's email templates are
+The Excel workbooks' `creator` becomes the neutral name. The hosted project's email templates are
 pushed through the Management API, which needs a valid `SUPABASE_ACCESS_TOKEN`; ours is invalid today.
 
 ### 4. Invite cap (abuse guard)
 
-`api/invite-member.ts` sends mail on our project's shared quota. Before sending, it counts the group's invites created
-in the last 24 hours and refuses past 20 with `429 invite_limit`. A one-line message in the invite sheet explains it.
+`api/invite-member.ts` sends mail on our project's shared quota. A before-insert trigger on `invites` refuses a group's
+21st invite in 24 hours with `invite_limit`, so every path meets it; the API answers `429 invite_limit`. A one-line message in the invite sheet explains it.
 
 ## Loopholes reviewed
 
@@ -98,7 +97,7 @@ in the last 24 hours and refuses past 20 with `429 invite_limit`. A one-line mes
 | 3 | Throwaway accounts create many empty groups | DB clutter only. One group per account; GoTrue limits sign-ups per IP | Accepted. Add a captcha only if it happens |
 | 4 | `start_cycle` called twice (double tap, two admins) | Two active cycles | `cycle_already_active` check, plus a lock on the group row |
 | 5 | Backdated start, so months open in the past with penalties | Wrong penalties | Start no more than 2 months back (§1) |
-| 6 | Cycle shorter than the closing months | No month allows loans | `p_months > closing_months` (§1) |
+| 6 | Cycle shorter than the closing months | No month allows loans | cycle length > `closing_months` (§1) |
 | 7 | Rules can't be fixed after a mistake | The owner is stuck with a wrong rate | Unchanged: `amend_cycle` exists. The form shows the rules before submit |
 | 8 | No wallets, so nothing can be declared | Group is stuck | `start_cycle` creates them (§1) |
 | 9 | Premium VB member creates a second group | Blocked by one-group-per-person; they must leave first | Unchanged, by design |
