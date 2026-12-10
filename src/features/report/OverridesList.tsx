@@ -10,6 +10,7 @@ const LABEL: Record<OverrideKind, string> = {
   default_set: 'Marked as in default',
   default_cleared: 'Default cleared',
   deadline_extended: 'Deadline extended',
+  cycle_amended: 'Cycle rules or dates changed',
 };
 
 const day = (at: string) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Africa/Lusaka' });
