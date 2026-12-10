@@ -1,9 +1,10 @@
-// pnpm ledger:load -- --target <ref>|local --as <admin short name> [--month Nov] [--wallet <name>] [--write]
+// pnpm ledger:load -- --target <ref>|local --as <admin short name> [--month Nov] [--wallet <name>] [--from chat] [--write]
 // Enters one open month from the single-source workbook (pnpm ledger:sot) through the app's own functions, signed in
 // as the named admin: each member's declaration (saving, payment against last month's statement, fees), approved, then
 // the month's loans. Every check the Desk applies still applies. Members who already have a declaration this month,
 // and loans already sent, are skipped. Without --write it runs everything, shows the close preview, and rolls back.
-// Refuses while an issue touching the month's savings or receipts has no decision. Prints group totals only; member
+// Refuses while an issue touching the month's savings or receipts has no decision. --from chat takes the month from the
+// WhatsApp declarations alone (the ChatDeclarations sheet), for a month with no workbook yet; it sends no loans. Prints group totals only; member
 // detail goes to data/private/ledger-load-<Mon>.json (git-ignored).
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
@@ -61,9 +62,27 @@ export function plan(memberMonths, issues, month) {
   })
 }
 
+/** Per member, from the month's chat declarations: repayment, excess and penalty pay last month's statement. */
+export function planChat(chatRows, month) {
+  const label = MONTHS[month - 1]
+  const by = new Map()
+  for (const c of chatRows.filter((x) => x.Month === label)) {
+    const parts = { saving: r2(c.Saving), payment: r2(r2(c.Repayment) + r2(c.Excess) + r2(c.Penalty)), txn_fee: r2(c['Txn fee']), membership: r2(c.Membership) }
+    const total = r2(c['Total sent'])
+    if (total && total !== r2(parts.saving + parts.payment + parts.txn_fee + parts.membership)) {
+      throw new Error(`${c.Member}'s ${label} message says K${total} sent, but its lines add up to something else. Fix it in data/private/sot-decisions.json or the chat.`)
+    }
+    const o = by.get(c.Member) ?? { member: c.Member, saving: 0, payment: 0, txn_fee: 0, membership: 0, loan: 0, loan_fee: 0 }
+    for (const k of Object.keys(parts)) o[k] = r2(o[k] + parts[k])
+    by.set(c.Member, o)
+  }
+  if (!by.size) throw new Error(`The chats have no ${label} declarations.`)
+  return [...by.values()]
+}
+
 export async function main(argv) {
   const args = parseArgs(argv, {
-    target: undefined, as: undefined, month: 'Nov', wallet: undefined, write: false, sot: 'data/private/premium-vb-2026-sot.xlsx',
+    target: undefined, as: undefined, month: 'Nov', wallet: undefined, from: 'workbook', write: false, sot: 'data/private/premium-vb-2026-sot.xlsx',
   })
   if (!args.as) throw new Error('--as <short name> names the admin the entries are made as (the audit log records them).')
   const month = /^\d+$/.test(args.month) ? Number(args.month) : monthIndex(args.month)
@@ -72,7 +91,7 @@ export async function main(argv) {
 
   const wb = new ExcelJS.Workbook()
   await wb.xlsx.readFile(args.sot)
-  const rows = plan(sheetRows(wb, 'MemberMonths'), sheetRows(wb, 'Issues'), month)
+  const rows = args.from === 'chat' ? planChat(sheetRows(wb, 'ChatDeclarations'), month) : plan(sheetRows(wb, 'MemberMonths'), sheetRows(wb, 'Issues'), month)
 
   const sql = connect(url)
   const done = []
