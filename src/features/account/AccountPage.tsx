@@ -223,6 +223,8 @@ export function AccountPage() {
           </dl>
         </Card>
 
+        <div className="max-md:order-2"><SignInMethodsCard /></div>
+
         <Card className="grid gap-3 max-md:order-4">
           <h2 className="text-lg font-semibold text-fg">Appearance</h2>
           <ThemeChoice />
@@ -236,8 +238,7 @@ export function AccountPage() {
         </Button>
         </div>
 
-        <div className="max-md:order-2 md:col-start-2 md:row-start-1"><SignInMethodsCard /></div>
-        <div className="max-md:order-3 md:col-start-2 md:row-start-2">
+        <div className="max-md:order-3 md:col-start-2 md:row-start-1 md:self-start">
           <PasswordCard
             resetting={resetting}
             onSaved={() => setParams((p) => { const next = new URLSearchParams(p); next.delete('reset'); return next; }, { replace: true })}
