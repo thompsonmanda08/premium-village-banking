@@ -100,7 +100,7 @@ export function InvitePage() {
       {accept.isPending || accept.isSuccess ? (
         linking // whatever the preview says meanwhile (it turns "used" once the invite is accepted)
       ) : preview.isPending || loading ? (
-        <div role="status">
+        <div key="loading" role="status">
           <span className="sr-only">Loading your invitation…</span>
           <Skeleton className="h-40" />
         </div>

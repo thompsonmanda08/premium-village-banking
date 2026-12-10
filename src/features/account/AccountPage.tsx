@@ -52,7 +52,7 @@ function SignInMethodsCard() {
           {friendlyError(methods.error)}
         </Alert>
       ) : (
-        <div role="status" className="grid gap-2">
+        <div key="loading" role="status" className="grid gap-2">
           <span className="sr-only">Loading sign-in methods…</span>
           <Skeleton className="h-12" />
         </div>

@@ -39,7 +39,8 @@ export function PlanPage() {
 
         <PlanProjection statements={statements.data ?? []} periods={periods} />
 
-        <div className="grid gap-4 md:gap-5">
+        {/* Pinned to the second column so the projection arriving late fills the first without moving this one. */}
+        <div className="grid gap-4 md:gap-5 lg:col-start-2">
         <section aria-labelledby="loans-heading" className="grid gap-3">
           <h2 id="loans-heading" className="text-lg font-semibold text-fg">Your loans</h2>
           {(loans.data ?? []).length === 0 ? (
@@ -55,7 +56,7 @@ export function PlanPage() {
                       Interest {money(l.interest)} · {l.term_months} month{l.term_months === 1 ? '' : 's'} · sent {formatDate(l.sent_at)}
                     </p>
                     {rest.length === 0 ? (
-                      <p className="mt-3 text-sm text-muted">No scheduled instalments left. What is still owed on this loan is part of what you owe, above.</p>
+                      <p className="mt-3 text-sm text-muted">No scheduled instalments left.</p>
                     ) : (
                       <ul role="list" className="mt-3 divide-y divide-line">
                         {rest.map((i) => (
@@ -67,7 +68,7 @@ export function PlanPage() {
                       </ul>
                     )}
                     {rest.length > 0 ? (
-                      <p className="mt-3 text-sm text-muted">Scheduled amounts, not what is left to pay. What you owe now is shown above.</p>
+                      <p className="mt-3 text-sm text-muted">Scheduled amounts, not what is left to pay.</p>
                     ) : null}
                   </section>
                 </Card>

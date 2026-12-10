@@ -55,14 +55,14 @@ export function HomePage() {
             {friendlyError(cycles.error)}
           </Alert>
         ) : (
-          <div role="status" className="grid gap-4 md:gap-5">
+          <div key="loading" role="status" className="grid gap-4 md:gap-5">
             <span className="sr-only">Loading your cycle…</span>
             <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-              {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32 rounded-2xl md:h-36" />)}
+              {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[132px] rounded-2xl md:h-[147px]" />)}
             </div>
             <div className="grid gap-4 md:gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-              <Skeleton className="h-80 rounded-2xl" />
-              <Skeleton className="h-80 rounded-2xl" />
+              <Skeleton className="h-[381px] rounded-2xl lg:h-[449px]" />
+              <Skeleton className="h-[342px] rounded-2xl lg:h-[449px]" />
             </div>
           </div>
         )
@@ -77,7 +77,7 @@ export function HomePage() {
       ) : (
         <div className="grid gap-4 md:gap-5">
           <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-            <StatTile label="Payout day" value={formatDate(cycle.payout_on)} note={payoutNote(today, cycle.payout_on)} to="/plan" linkLabel="Open your plan" />
+            <StatTile label="Payout day" value={formatDate(cycle.payout_on)} note={payoutNote(today, cycle.payout_on)} to="/passbook/plan" linkLabel="Open your plan" />
             <StatTile
               label="Minimum saving"
               value={cycle.rules ? money(cycle.rules.min_saving) : '—'}
@@ -89,7 +89,7 @@ export function HomePage() {
               label="Loan interest"
               value={cycle.rules ? rate(cycle.rules.loan_rate) : '—'}
               note={cycle.rules ? 'charged once' : 'Not set yet'}
-              to="/rules"
+              to="/group/rules"
               linkLabel="Open the group rules"
             />
             <StatTile

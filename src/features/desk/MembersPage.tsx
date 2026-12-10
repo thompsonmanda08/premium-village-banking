@@ -19,7 +19,7 @@ function MembersBody() {
         {friendlyError(members.error)}
       </Alert>
     ) : (
-      <div role="status" className="grid gap-3">
+      <div key="loading" role="status" className="grid gap-3">
         <span className="sr-only">Loading the members</span>
         <Skeleton className="h-56" />
       </div>

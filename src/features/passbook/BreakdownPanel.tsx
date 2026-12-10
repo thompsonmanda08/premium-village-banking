@@ -9,7 +9,7 @@ type Props = { memberId: string; periodId: string };
 export function BreakdownPanel({ memberId, periodId }: Props) {
   const q = useMinimumBreakdown(memberId, periodId);
   if (q.isError) return <Alert tone="danger">{friendlyError(q.error)}</Alert>;
-  if (!q.data) return <div role="status"><span className="sr-only">Loading why this figure</span><Skeleton className="h-24" /></div>;
+  if (!q.data) return <div key="loading" role="status"><span className="sr-only">Loading why this figure</span><Skeleton className="h-36" /></div>;
   const b = q.data;
   if ('none' in b) return null;
   if ('imported' in b) return <p className="rounded-xl bg-surface-2 px-4 py-3 text-sm text-muted">From the treasurer’s workbook; not itemised</p>;

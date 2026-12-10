@@ -50,8 +50,9 @@ export function InstallHint() {
     }
   };
 
+  // Floats above the nav so its late arrival (the install event fires after load) never pushes the page down.
   return (
-    <Card className="mb-4 flex items-center gap-3">
+    <Card className="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 shadow-lg md:inset-x-auto md:bottom-6 md:right-8 md:w-[26rem]">
       <BrandMark size={36} />
       <div className="min-w-0 flex-1">
         <p className="text-base font-semibold text-fg">Add Premium VB to your home screen</p>

@@ -42,7 +42,7 @@ export function DeclarePage() {
             {friendlyError(cycle.error)}
           </Alert>
         ) : (
-          <div role="status" className="grid gap-3">
+          <div key="loading" role="status" className="grid gap-3">
             <span className="sr-only">Loading your declaration</span>
             <Skeleton className="h-24" />
             <Skeleton className="h-64" />
@@ -121,7 +121,7 @@ export function DeclarePage() {
             {friendlyError(failed.error)}
           </Alert>
         ) : declarations.isPending || wallets.isPending ? (
-          <div role="status"><span className="sr-only">Loading your declaration</span><Skeleton className="h-40" /></div>
+          <div key="loading" role="status"><span className="sr-only">Loading your declaration</span><Skeleton className="h-40" /></div>
         ) : (
           <>
             {lostEdit ? (

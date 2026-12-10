@@ -36,7 +36,7 @@ export function ReportPage() {
     return (
       <>
         <PageHeader title="Monthly report" />
-        <div role="status" className="grid gap-3">
+        <div key="loading" role="status" className="grid gap-3">
           <span className="sr-only">Loading the monthly report</span>
           <Skeleton className="h-24" />
           <Skeleton className="h-64" />
@@ -61,7 +61,7 @@ export function ReportPage() {
   const g = r.group;
   return (
     <>
-      <PageHeader title={`${r.period.label} report`} subtitle="How the month closed, for every member." />
+      <PageHeader title={`${r.period.label} report`} subtitle={`How ${r.period.label} closed, for every member.`} />
       <div className="grid gap-4 md:gap-5">
         <nav aria-label="Other months" className="flex justify-between gap-3">
           {prev ? <Link to={reportPath(prev.starts_on)} className={nav}>Previous: {prev.label}</Link> : <span />}

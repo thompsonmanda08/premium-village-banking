@@ -21,7 +21,7 @@ export type MonthReport = {
 };
 
 /** The report page of the month that starts on this date. */
-export const reportPath = (startsOn: string) => `/report/${startsOn.slice(0, 7)}`;
+export const reportPath = (startsOn: string) => `/group/report/${startsOn.slice(0, 7)}`;
 
 export function useMonthReport(periodId: string | undefined) {
   return useQuery({

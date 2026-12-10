@@ -23,7 +23,7 @@ export function LoansSection({ periodId, declarations, members, wallets }: Props
         {friendlyError(loans.error)}
       </Alert>
     ) : (
-      <div role="status"><span className="sr-only">Loading loans</span><Skeleton className="h-40" /></div>
+      <div key="loading" role="status"><span className="sr-only">Loading loans</span><Skeleton className="h-[238px]" /></div>
     );
   }
   const requests = loanRequests(declarations, loans.data);

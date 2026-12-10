@@ -54,7 +54,6 @@ export function GroupPage() {
           : 'Members see only their own figures. Group totals are shared with everyone.'}
       </p>
       {closed ? <Link to={reportPath(closed.starts_on)} className="mb-4 inline-flex min-h-12 items-center font-semibold text-accent underline-offset-4 hover:underline">Read the {closed.label} report</Link> : null}
-      {data !== undefined ? <div className="mb-6"><GroupReport people={people} /></div> : null}
       {data === undefined ? (
         // Data wins over a failed background refetch: the error state is only for when there is nothing to show.
         members.isError ? (
@@ -62,7 +61,7 @@ export function GroupPage() {
             {friendlyError(members.error)}
           </Alert>
         ) : (
-          <div role="status" className="grid gap-2">
+          <div key="loading" role="status" className="grid gap-2">
             <span className="sr-only">Loading members…</span>
             {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16" />)}
           </div>
@@ -96,6 +95,8 @@ export function GroupPage() {
           </ul>
         </Card>
       )}
+      {/* Below the list: the report loads slowest, so nothing above it moves when it lands. */}
+      {data !== undefined ? <div className="mt-6"><GroupReport people={people} /></div> : null}
     </PullToRefresh>
   );
 }

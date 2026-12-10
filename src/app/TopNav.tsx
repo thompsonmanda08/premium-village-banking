@@ -7,7 +7,7 @@ import { topNavItems } from './nav';
 
 const round = 'grid size-12 place-items-center rounded-full border transition duration-150 active:scale-[.97]';
 
-/** Desktop and tablet header. Below xl the pills show icons only and the current page keeps its label. */
+/** Desktop and tablet header. Below xl the pills are icons only (a label that follows the route would resize the bar on every click). */
 export function TopNav() {
   const { isAdmin, member, group } = useGroup();
   return (
@@ -33,12 +33,8 @@ export function TopNav() {
                     )
                   }
                 >
-                  {({ isActive }) => (
-                    <>
-                      <Icon aria-hidden className="size-5 xl:hidden" />
-                      <span className={cn(isActive ? 'pr-1 xl:pr-0' : 'sr-only xl:not-sr-only')}>{label}</span>
-                    </>
-                  )}
+                  <Icon aria-hidden className="size-5 xl:hidden" />
+                  <span className="sr-only xl:not-sr-only">{label}</span>
                 </NavLink>
               </li>
             ))}

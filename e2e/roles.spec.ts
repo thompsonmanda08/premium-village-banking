@@ -54,7 +54,7 @@ test.describe('roles', () => {
   test('no horizontal scroll at 360px when signed in', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await signIn(page, member);
-    for (const path of ['/', '/group', '/rules', '/account']) {
+    for (const path of ['/', '/group', '/group/rules', '/account']) {
       await page.goto(path);
       // PageHeader's h1 renders before the data does, so also wait for the page's skeleton to go: its role="status" holds
       // an sr-only "Loading ..." sentence (accessible names do not come from a status's content, so match the text).

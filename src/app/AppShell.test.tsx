@@ -30,10 +30,10 @@ function renderShell(isAdmin: boolean) {
   );
 }
 
-test('member bottom nav has Plan and no Desk or gear', () => {
+test('member bottom nav has Group and no Desk or gear', () => {
   renderShell(false);
   const nav = screen.getByRole('navigation', { name: 'Main' });
-  expect(within(nav).getByRole('link', { name: 'Plan' })).toBeInTheDocument();
+  expect(within(nav).getByRole('link', { name: 'Group' })).toBeInTheDocument();
   expect(within(nav).queryByRole('link', { name: 'Desk' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Group settings' })).toBeNull();
 });

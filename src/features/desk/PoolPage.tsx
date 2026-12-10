@@ -73,7 +73,7 @@ function PoolBody() {
   }
   if (cycle.data === undefined || members.data === undefined || (closed.length > 0 && statements.data === undefined) || payout.data === undefined) {
     return (
-      <div role="status" className="grid gap-3">
+      <div key="loading" role="status" className="grid gap-3">
         <span className="sr-only">Loading the pool</span>
         <Skeleton className="h-40" />
         <Skeleton className="h-64" />

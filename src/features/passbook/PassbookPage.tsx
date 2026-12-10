@@ -10,7 +10,7 @@ import { currentPeriod, lastClosed } from '@/features/ledger/model';
 import { useLedgerCycle, useMyStatements } from '@/features/ledger/queries';
 import { reportPath } from '@/features/report/reportQueries';
 import { QueryFigureSheet } from '@/features/queries/QueryFigureSheet';
-import { QUERY_FIELDS, fieldLabel, useMyQueries } from '@/features/queries/queryHooks';
+import { fieldLabel, useMyQueries } from '@/features/queries/queryHooks';
 import { friendlyError } from '@/lib/errors';
 import { money } from '@/lib/format';
 import { Alert, Button, EmptyState } from '@/ui';
@@ -43,7 +43,7 @@ export function PassbookPage() {
   const open = currentPeriod(periods);
   const closed = lastClosed(periods);
   const myQueries = useMyQueries(member?.id);
-  const [questioning, setQuestioning] = useState<string | null>(null);
+  const [reporting, setReporting] = useState(false);
 
   return (
     <MemberScreen
@@ -73,17 +73,8 @@ export function PassbookPage() {
         {latest && member ? (
           <>
             <BreakdownPanel memberId={member.id} periodId={latest.period.id} />
-            <div className="rounded-2xl border border-line bg-surface p-4 md:p-5">
-              <h3 className="text-base font-semibold text-fg">Does a figure look wrong?</h3>
-              <ul role="list" className="mt-1 divide-y divide-line">
-                {Object.entries(QUERY_FIELDS).map(([field, label]) => (
-                  <li key={field} className="py-1">
-                    <Button size="sm" variant="secondary" fullWidth onClick={() => setQuestioning(field)}>Question {label}</Button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {questioning ? <QueryFigureSheet periodId={latest.period.id} field={questioning} open onClose={() => setQuestioning(null)} /> : null}
+            <Button variant="secondary" fullWidth onClick={() => setReporting(true)}>Report a figure</Button>
+            {reporting ? <QueryFigureSheet periodId={latest.period.id} field="cum_savings" open onClose={() => setReporting(false)} /> : null}
           </>
         ) : null}
 

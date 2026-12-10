@@ -77,3 +77,11 @@ test('earlier questions on this figure and their replies show; other figures do 
   expect(screen.queryByText('About savings')).toBeNull();
   expect(screen.queryByText('Older month')).toBeNull();
 });
+
+test('the figure can be changed inside the sheet before sending', async () => {
+  renderSheet();
+  await userEvent.selectOptions(screen.getByLabelText('Which figure?'), 'closing_owed');
+  await userEvent.type(screen.getByLabelText('What looks wrong?'), 'Too low');
+  await userEvent.click(screen.getByRole('button', { name: 'Send question' }));
+  expect(rpc).toHaveBeenCalledWith('raise_query', { p_period: 'p8', p_field: 'closing_owed', p_note: 'Too low' });
+});

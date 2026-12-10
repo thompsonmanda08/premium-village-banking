@@ -27,7 +27,7 @@ export function PenaltiesSection({ periodId, members }: Props) {
     );
   }
   if (suggestions.data === undefined || applied.data === undefined) {
-    return <div role="status"><span className="sr-only">Loading penalties</span><Skeleton className="h-40" /></div>;
+    return <div key="loading" role="status"><span className="sr-only">Loading penalties</span><Skeleton className="h-[304px]" /></div>;
   }
 
   const open = openSuggestions(suggestions.data, appliedGrounds(applied.data), dismissed);
