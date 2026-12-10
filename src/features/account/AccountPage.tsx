@@ -15,7 +15,9 @@ import { checkPassword } from './password';
 const PROVIDER_LABEL: Record<string, string> = { email: 'Email', google: 'Google' };
 const providerLabel = (p: string) => PROVIDER_LABEL[p] ?? p.charAt(0).toUpperCase() + p.slice(1);
 
-type Field = 'password' | 'confirm' | 'code';
+const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
+
+type Field ='password' | 'confirm' | 'code';
 type FormError = { text: string; field?: Field };
 
 function SignInMethodsCard() {
@@ -201,44 +203,42 @@ export function AccountPage() {
   const { signOut, pending } = useSignOut();
   const [params, setParams] = useSearchParams();
   const resetting = params.get('reset') === '1';
+  const name = member?.full_name ?? 'Group owner';
 
   return (
     <>
       <PageHeader title="Account" subtitle={group.name} />
       {resetting ? <div className="mb-4"><Alert tone="info">Choose a new password below.</Alert></div> : null}
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader title="You" />
-          <dl className="grid gap-3">
-            <div>
-              <dt className="text-sm text-muted">Name</dt>
-              <dd className="text-base font-semibold text-fg">{member?.full_name ?? 'Group owner'}</dd>
-            </div>
-            <div>
-              <dt className="text-sm text-muted">Email address</dt>
-              <dd className="break-all text-base text-fg">{session?.user.email}</dd>
-            </div>
+      <div className="grid items-start gap-4 md:grid-cols-[minmax(16rem,20rem)_1fr]">
+        <Card className="flex items-center gap-4">
+          <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-accent-solid text-lg font-bold text-on-accent">
+            {initials(name)}
+          </span>
+          <dl className="min-w-0">
+            <dt className="sr-only">Name</dt>
+            <dd className="truncate text-lg font-semibold text-fg">{name}</dd>
+            <dt className="sr-only">Email address</dt>
+            <dd className="break-all text-sm text-muted">{session?.user.email}</dd>
           </dl>
         </Card>
 
         <SignInMethodsCard />
 
+        <Card className="grid gap-3">
+          <h2 className="text-lg font-semibold text-fg">Appearance</h2>
+          <ThemeChoice />
+          <Link to="/terms" className="-mx-2 mt-1 flex min-h-12 items-center justify-between gap-3 rounded-xl px-2 text-base font-medium text-fg transition duration-150 hover:bg-surface-2 active:scale-[.98]">
+            Terms and privacy
+            <ChevronRight aria-hidden className="size-5 text-muted" />
+          </Link>
+        </Card>
+
         <PasswordCard
           resetting={resetting}
           onSaved={() => setParams((p) => { const next = new URLSearchParams(p); next.delete('reset'); return next; }, { replace: true })}
         />
-
-        <Card>
-          <CardHeader title="Appearance" />
-          <ThemeChoice />
-        </Card>
-
-        <Link to="/terms" className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 text-base font-medium text-fg shadow-sm transition duration-150 hover:bg-surface-2 active:scale-[.98] dark:shadow-none">
-          Terms and privacy
-          <ChevronRight aria-hidden className="size-5 text-muted" />
-        </Link>
       </div>
-      <Button className="mt-6" variant="secondary" fullWidth isLoading={pending} leftIcon={<LogOut className="size-5" />} onClick={() => void signOut()}>
+      <Button className="mt-6 md:w-auto md:min-w-48" variant="secondary" fullWidth isLoading={pending} leftIcon={<LogOut className="size-5" />} onClick={() => void signOut()}>
         Sign out
       </Button>
     </>
