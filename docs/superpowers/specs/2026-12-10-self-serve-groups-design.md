@@ -45,7 +45,7 @@ returns the cycle id. It is a security definer and executable by `authenticated`
 - refuses unless `is_admin(p_group)` (`not_admin`, 42501);
 - refuses if the group already has an `active` cycle (`cycle_already_active`);
 - validates its inputs:
-  - the length (`private.cycle_months`) is between 3 and 24 and greater than `closing_months`;
+  - the length (`private.cycle_months`) is between 3 and 12 and greater than `closing_months` (the default loan multiples stop at month 12; longer cycles use `amend_cycle`);
   - `p_starts_on` is no more than 2 months in the past;
   - `p_payout_on` is on or before `ends_on`;
   - at least one non-blank wallet name, with 5 at most (`invalid_body`);
@@ -85,14 +85,15 @@ pushed through the Management API, which needs a valid `SUPABASE_ACCESS_TOKEN`; 
 
 ### 4. Invite cap (abuse guard)
 
-`api/invite-member.ts` sends mail on our project's shared quota. A before-insert trigger on `invites` refuses a group's
-21st invite in 24 hours with `invite_limit`, so every path meets it; the API answers `429 invite_limit`. A one-line message in the invite sheet explains it.
+`api/invite-member.ts` sends mail on our project's shared quota. Before it revokes the member's old invite, it counts
+the group's invites from the last 24 hours and answers `429 invite_limit` at 20. Checking before the revoke means a
+refused re-invite leaves the old link working. A one-line message in the invite sheet explains it.
 
 ## Loopholes reviewed
 
 | # | Loophole | Risk | Handling |
 |---|----------|------|----------|
-| 1 | A stranger's group uses invites to spam any email address | It burns the shared GoTrue mail quota, so Premium VB's own sign-in and invite mail stops | Invite cap (§4) |
+| 1 | A stranger's group uses invites to spam any email address | It burns the shared GoTrue mail quota, so Premium VB's own sign-in and invite mail stops | Invite cap (§4) stops casual misuse only: many throwaway accounts still get 20 each. The real limit is the project's mail rate limit; check custom SMTP before launch |
 | 2 | Invite and auth mail say "Premium Village Banking" for every group | Members of other groups are confused, and the mail looks like impersonation of our group | Neutral name (§3) |
 | 3 | Throwaway accounts create many empty groups | DB clutter only. One group per account; GoTrue limits sign-ups per IP | Accepted. Add a captcha only if it happens |
 | 4 | `start_cycle` called twice (double tap, two admins) | Two active cycles | `cycle_already_active` check, plus a lock on the group row |

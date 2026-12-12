@@ -7,7 +7,7 @@
 **Architecture:**
 - One security-definer RPC, `start_cycle`, creates the cycle, its rules, wallets and periods, then opens month 1, all in one transaction.
 - A Desk card reuses the existing rules fields to call it.
-- A trigger on `invites` caps each group at 20 invites a day. The cap lives in the DB so every path hits it.
+- The invite API caps each group at 20 invites a day, before it revokes the old invite.
 
 **Tech Stack:** Supabase Postgres (plpgsql, pgTAP), React 19 + TanStack Query, Vitest, Vercel functions.
 
@@ -19,9 +19,9 @@
 - Owner asked: "as easy as possible". No wizard, no new settings, no approval step.
 - Error codes are raised as the exception message, with errcode `P0001`, or `42501` for `not_admin`. They map to copy in `src/lib/errors.ts`.
 - Neutral product name: `Village Banking`.
-- Invite cap: 20 per group per rolling 24 hours, error `invite_limit`, HTTP 429.
+- Invite cap: 20 per group per rolling 24 hours, checked in `api/invite-member.ts` before the old invite is revoked. Error `invite_limit`, HTTP 429.
 - `start_cycle` limits:
-  - cycle length (`private.cycle_months`) from 3 to 24, and greater than `closing_months`;
+  - cycle length (`private.cycle_months`) from 3 to 12, and greater than `closing_months`. The default loan multiples cover months 1–12 only; longer cycles go through `amend_cycle`;
   - `starts_on` no earlier than `current_date - interval '2 months'`;
   - `payout_on` from `starts_on` to `ends_on`;
   - 1 to 5 wallet names, each 1–40 characters after trimming.
@@ -68,6 +68,7 @@
   - A second call for the same group throws `P0001` `cycle_already_active`.
   - A fresh group gets `invalid_body` for each of these:
     - 2-month length;
+    - 13-month length;
     - length equal to `closing_months` (`'{"closing_months":3}'` with 3 months);
     - `starts_on` 3 months ago;
     - `payout_on` after `ends_on`;
@@ -90,46 +91,45 @@
   - `perform private.audit(p_group, 'cycle.started', 'cycles', v_cycle, jsonb_build_object('label', …, 'starts_on', …, 'ends_on', …))`.
   - End with `revoke execute … from public, anon, authenticated; grant execute … to authenticated;`.
 
-- [ ] **Step 3: Add copy to `errors.ts`**, with one assertion each in `errors.test.ts`:
+- [ ] **Step 3: Add copy to `errors.ts`**, with one assertion in `errors.test.ts` (`invalid_body` already has copy):
   - `cycle_already_active: 'This group already has a running cycle.'`
-  - `invalid_body: 'Some details are missing or not allowed. Check the form and try again.'` Add this only if `invalid_body` has no entry yet; if it does, keep the existing copy.
 
 - [ ] **Step 4: Add the types entry** to `database.types.ts`.
 
-- [ ] **Step 5: Verify.** Run `pnpm vitest run src/lib/errors.test.ts`; expect PASS. Run `pnpm tsc -b --noEmit`; expect no errors. pgTAP runs in CI.
+- [ ] **Step 5: Verify.** Run `pnpm vitest run src/lib/errors.test.ts`; expect PASS. Run `pnpm typecheck`; expect no errors. pgTAP runs in CI.
 
 - [ ] **Step 6: Commit.** `git commit -m "feat(db): start_cycle creates and opens a group's first cycle"`
 
 ### Task 2: Invite cap
 
 **Files:**
-- Create: `supabase/migrations/20261211000200_invite_cap.sql`
-- Create: `supabase/tests/database/29_invite_cap.sql`
-- Modify: `api/invite-member.ts:62` and `api/invite-member.test.ts`
+- Modify: `api/invite-member.ts` (between the `member_not_active` check and the revoke at line 42) and `api/invite-member.test.ts`
 - Modify: `src/lib/errors.ts` and `src/lib/errors.test.ts`
 
 **Interfaces:**
-- Produces: a trigger `invites_cap` (before insert on `public.invites`) that raises `invite_limit` (P0001) when the group already has 20 or more invites with `created_at > now() - interval '24 hours'`.
-- The API answers `429 { error: 'invite_limit' }`.
+- Produces: the API answers `429 { error: 'invite_limit' }` when the group already has 20 or more invites with `created_at` in the last 24 hours. The old invite is not revoked, and no mail is sent.
+- No migration. Only this API sends mail, so only it needs the cap. RLS `invites_select` already lets admins count their group's invites.
 
-- [ ] **Step 1: pgTAP `29_invite_cap.sql`.**
-  - As the admin, insert 20 invites for 20 members of one group: `lives_ok`.
-  - The 21st insert throws `P0001` `invite_limit`.
-  - An invite for another group still inserts.
-- [ ] **Step 2: Migration.** Add `private.invites_cap()` (trigger function, `security definer`, so the count sees every invite of the group whatever the RLS) and the trigger.
-- [ ] **Step 3: Failing API test** in `invite-member.test.ts`.
-  - Make the fake `insert` resolve `{ error: { code: 'P0001', message: 'invite_limit' } }`.
-  - Expect status 429 and body `{ error: 'invite_limit' }`.
-  - Expect `db.calls` not to contain `'send'`.
-- [ ] **Step 4: Map the error** at `invite-member.ts:62`: `insertError.message === 'invite_limit'` becomes `new HttpError(429, 'invite_limit')`, before the 23505 branch.
-- [ ] **Step 5: Add copy** `invite_limit: 'This group has sent 20 invites today. Try again tomorrow.'`, with an assertion in `errors.test.ts`.
-- [ ] **Step 6: Run** `pnpm vitest run api/invite-member.test.ts src/lib/errors.test.ts`. Expect PASS.
-- [ ] **Step 7: Commit.** `git commit -m "feat: cap invites at 20 per group per day"`
+- [ ] **Step 1: Failing API tests** in `invite-member.test.ts`.
+  - Add `inviteCount: 0` to `db`. Make the fake query's `gt` return `q`, and make the awaited head-count query resolve `{ count: db.inviteCount, error: null }`.
+  - `db.inviteCount = 20`: status 429, body `{ error: 'invite_limit' }`. `db.calls` contains no `'update invites'` and no `'send'`.
+  - `db.inviteCount = 19`: status 200.
+- [ ] **Step 2: Implement.** Before the revoke:
+  ```ts
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
+  const { count, error: countError } = await asCaller.from('invites').select('id', { count: 'exact', head: true }).eq('group_id', member.group_id).gt('created_at', since)
+  if (countError) throw countError
+  if ((count ?? 0) >= INVITES_PER_DAY) throw new HttpError(429, 'invite_limit')
+  ```
+  `INVITES_PER_DAY = 20` goes in `api/_lib/invite.ts`, next to `INVITE_TTL_DAYS`. Two requests at the same moment can both pass at 19: accepted at this load.
+- [ ] **Step 3: Add copy** `invite_limit: 'This group has sent 20 invites today. Try again tomorrow.'`, with an assertion in `errors.test.ts`.
+- [ ] **Step 4: Run** `pnpm vitest run api/invite-member.test.ts src/lib/errors.test.ts`. Expect PASS.
+- [ ] **Step 5: Commit.** `git commit -m "feat: cap invites at 20 per group per day"`
 
 ### Task 3: Start-cycle card on the Desk
 
 **Files:**
-- Modify: `src/features/settings/RulesSection.tsx` (export `GROUPS` as `RULE_FIELD_GROUPS`, unchanged otherwise)
+- Modify: `src/features/settings/RulesSection.tsx` (export `GROUPS` as `RULE_FIELD_GROUPS`, and drop ` (K)` from the three money labels: a USD or KES group would see the Kwacha sign)
 - Modify: `src/features/settings/rulesForm.ts` (add `toRulesPayload` and `defaultStartValues`)
 - Create: `src/features/desk/StartCycleCard.tsx`
 - Create: `src/features/desk/StartCycleCard.test.tsx`
@@ -205,14 +205,15 @@
 
 ### Task 5: Ship (each step needs the owner's approval)
 
-- [ ] **Step 1:** Push the branch, open the PR and wait for CI. The `db` job runs pgTAP 28 and 29.
-- [ ] **Step 2:** After merge: dry-run, then apply the two migrations.
+- [ ] **Step 1:** Push the branch, open the PR and wait for CI. The `db` job runs pgTAP 28.
+- [ ] **Step 2:** After merge: dry-run, then apply the migration.
   ```
   node_modules/.bin/supabase db push --db-url "$SUPABASE_DB_URL" --dry-run
   node_modules/.bin/supabase db push --db-url "$SUPABASE_DB_URL" --yes
   ```
 - [ ] **Step 3:** Push the email templates and subjects to the hosted project through the Management API. This needs a new, valid `SUPABASE_ACCESS_TOKEN`; it's blocked until the owner replaces it.
-- [ ] **Step 4:** Smoke test with a throwaway Google account:
+- [ ] **Step 4:** Check in the Supabase dashboard (Auth, then SMTP settings) that the project sends through its own mail server and note its hourly limit. The per-group cap doesn't stop many throwaway accounts; the project-wide mail limit does, and our own sign-in mail shares it.
+- [ ] **Step 5:** Smoke test with a throwaway Google account:
   1. Sign up.
   2. Create a group.
   3. Start a cycle.
