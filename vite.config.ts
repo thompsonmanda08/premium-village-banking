@@ -21,7 +21,7 @@ export default defineConfig({
       manifest: {
         name: 'Premium Village Bank',
         short_name: 'Premium VB',
-        description: 'Savings, declarations and loans for Premium Village Banking.',
+        description: 'Savings, declarations and loans for village banking groups.',
         theme_color: '#0F1113',
         background_color: '#0F1113',
         display: 'standalone',

@@ -1,6 +1,6 @@
 # Premium Village Bank
 
-Mobile-first savings, declarations and loans app for Premium Village Banking.
+Mobile-first savings, declarations and loans app for village banking groups.
 Vite + React SPA on Vercel, Supabase (Postgres, Auth) on the free tier, and one Vercel Node function (`api/invite-member.ts`) for invites.
 
 ## Develop

@@ -97,7 +97,7 @@ function ledgerSheet(wb: Workbook, d: MemberExport): void {
 export async function buildMemberWorkbook(d: MemberExport): Promise<Uint8Array> {
   const { Workbook } = await loadExcel();
   const wb = new Workbook();
-  wb.creator = 'Premium Village Banking';
+  wb.creator = 'Village Banking';
   wb.created = d.generatedOn;
   standpointSheet(wb, d);
   monthsSheet(wb, d);

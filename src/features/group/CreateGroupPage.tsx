@@ -120,7 +120,7 @@ export function CreateGroupPage() {
           <legend className="mb-1 text-sm font-semibold text-muted">Group details</legend>
           <TextField
             label="Group name"
-            placeholder="e.g. Premium Village Banking"
+            placeholder="e.g. Chilenje Savers"
             maxLength={120}
             autoComplete="off"
             error={showErrors ? errors.groupName : undefined}
