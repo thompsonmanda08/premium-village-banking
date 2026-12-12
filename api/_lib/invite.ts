@@ -5,6 +5,8 @@ export class HttpError extends Error {
 }
 
 export const INVITE_TTL_DAYS = 14;
+/** Invite emails a group may send in 24 hours: they share the project's mail quota with every other group. */
+export const INVITES_PER_DAY = 20;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

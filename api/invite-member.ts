@@ -1,7 +1,7 @@
 // Vercel Node function: the treasurer invites a member by email. Same-origin from the app, so no CORS.
 // Needs SUPABASE_SERVICE_ROLE_KEY and SITE_URL; the Supabase URL and anon key fall back to the VITE_ ones the app already has.
 import { createClient } from '@supabase/supabase-js'
-import { HttpError, hashToken, inviteExpiry, inviteLink, isRateLimited, makeToken, parseInviteRequest, trimSlashes } from './_lib/invite.js'
+import { HttpError, INVITES_PER_DAY, hashToken, inviteExpiry, inviteLink, isRateLimited, makeToken, parseInviteRequest, trimSlashes } from './_lib/invite.js'
 
 const json = (status: number, body: unknown) => Response.json(body, { status })
 
@@ -38,6 +38,17 @@ export async function POST(req: Request) {
     if (!isAdmin) throw new HttpError(403, 'not_admin')
     if (member.user_id) throw new HttpError(409, 'member_taken')
     if (member.status !== 'active') throw new HttpError(409, 'member_not_active')
+
+    // Checked before the old invite is revoked, so a refused re-invite leaves the member's link working.
+    // shortcut: two requests at the same moment can both pass at 19; fine for a handful of admins per group.
+    const since = new Date(Date.now() - 86_400_000).toISOString()
+    const { count, error: countError } = await asCaller
+      .from('invites')
+      .select('id', { count: 'exact', head: true })
+      .eq('group_id', member.group_id)
+      .gt('created_at', since)
+    if (countError) throw countError
+    if ((count ?? 0) >= INVITES_PER_DAY) throw new HttpError(429, 'invite_limit')
 
     const now = new Date().toISOString()
     const { error: revokeError } = await asCaller
