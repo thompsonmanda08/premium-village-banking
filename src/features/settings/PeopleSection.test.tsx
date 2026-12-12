@@ -49,7 +49,7 @@ async function renderPeople(members: object[] = [ADMIN], openName?: string, view
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <ToastProvider>
         <GroupProvider value={{
-            group: { id: 'g1', name: 'Premium', currency: 'ZMW', owner_user_id: 'o', figures_visibility: 'open' },
+            group: { id: 'g1', name: 'Premium', currency: 'ZMW', owner_user_id: 'o', figures_visibility: 'open', constitution_notes: true },
             member: viewerId ? { id: viewerId, group_id: 'g1', full_name: 'Viewer', short_name: 'Viewer', role: 'admin', status: 'active', email: null } : null,
             isAdmin: true,
           }}

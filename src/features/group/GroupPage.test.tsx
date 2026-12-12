@@ -12,7 +12,7 @@ vi.mock('@/lib/supabase', () => ({
 vi.mock('./GroupReport', () => ({ GroupReport: ({ people }: { people: unknown[] }) => <p>Group report for {people.length} active members</p> }));
 const { GroupPage } = await import('./GroupPage');
 
-const GROUP: GroupRow = { id: 'g1', name: 'Premium Village Banking', currency: 'ZMW', owner_user_id: 'x', figures_visibility: 'open' };
+const GROUP: GroupRow = { id: 'g1', name: 'Premium Village Banking', currency: 'ZMW', owner_user_id: 'x', figures_visibility: 'open', constitution_notes: true };
 const membership = (group: GroupRow = GROUP): Membership => ({ group, member: null, isAdmin: false });
 const ROWS = [
   { id: 'm1', group_id: 'g1', full_name: 'Nsama', short_name: 'Nsama', role: 'admin', status: 'active', linked: true },
@@ -60,7 +60,7 @@ test('lists name, role and whether each member has joined, plus the visibility n
 
 test('private mode changes the one-line notice', async () => {
   membersQuery.mockResolvedValue({ data: ROWS, error: null });
-  renderGroup(undefined, { ...GROUP, figures_visibility: 'private' });
+  renderGroup(undefined, { ...GROUP, figures_visibility: 'private', constitution_notes: true });
   expect(await screen.findByText(/Members see only their own figures/)).toBeInTheDocument();
 });
 

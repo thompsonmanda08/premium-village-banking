@@ -18,7 +18,7 @@ const renderAt = (url: string, isAdmin: boolean) =>
   render(
     <MemoryRouter initialEntries={[url]}>
       <Path />
-      <GroupProvider value={{ group: { id: 'g1', name: 'Premium', currency: 'ZMW', owner_user_id: 'o', figures_visibility: 'open' }, member: null, isAdmin }}>
+      <GroupProvider value={{ group: { id: 'g1', name: 'Premium', currency: 'ZMW', owner_user_id: 'o', figures_visibility: 'open', constitution_notes: true }, member: null, isAdmin }}>
         <Routes>
           <Route path="/settings/:tab?" element={<SettingsPage />} />
           <Route path="*" element={<p>elsewhere</p>} />

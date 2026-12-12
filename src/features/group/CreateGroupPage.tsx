@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AuthLayout } from '@/app/AuthLayout';
@@ -9,25 +9,13 @@ import { friendlyError } from '@/lib/errors';
 import { haptic } from '@/lib/haptics';
 import { supabase } from '@/lib/supabase';
 import { Alert, Button, TextField, useToast } from '@/ui';
-import { cn } from '@/ui/cn';
 import { useMembership } from './useMembership';
 
-const CURRENCIES = [
-  { value: 'ZMW', label: 'ZMW — Zambian Kwacha' },
-  { value: 'USD', label: 'USD — US Dollar' },
-  { value: 'ZAR', label: 'ZAR — South African Rand' },
-  { value: 'KES', label: 'KES — Kenyan Shilling' },
-  { value: 'GHS', label: 'GHS — Ghanaian Cedi' },
-  { value: 'NGN', label: 'NGN — Nigerian Naira' },
-  { value: 'UGX', label: 'UGX — Ugandan Shilling' },
-  { value: 'TZS', label: 'TZS — Tanzanian Shilling' },
-] as const;
-
-type Currency = (typeof CURRENCIES)[number]['value'];
+// shortcut: every group keeps its books in ZMW; the money formatter prints K everywhere. Offer more currencies when it follows the group's.
+const CURRENCY = 'ZMW';
 
 type FormValues = {
   groupName: string;
-  currency: Currency;
   fullName: string;
   shortName: string;
 };
@@ -52,9 +40,8 @@ export function CreateGroupPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const toast = useToast();
-  const currencyId = useId();
 
-  const [form, setForm] = useState<FormValues>({ groupName: '', currency: 'ZMW', fullName: '', shortName: '' });
+  const [form, setForm] = useState<FormValues>({ groupName: '', fullName: '', shortName: '' });
   const [showErrors, setShowErrors] = useState(false);
 
   const errors = validate(form);
@@ -64,7 +51,7 @@ export function CreateGroupPage() {
     mutationFn: async () => {
       const { data, error } = await supabase.rpc('create_group', {
         p_name: form.groupName.trim(),
-        p_currency: form.currency,
+        p_currency: CURRENCY,
         p_full_name: form.fullName.trim(),
         p_short_name: effectiveShort,
       });
@@ -126,28 +113,6 @@ export function CreateGroupPage() {
             error={showErrors ? errors.groupName : undefined}
             {...field('groupName')}
           />
-
-          {/* Currency — native <select> styled to match TextField */}
-          <div className="grid gap-1.5">
-            <label htmlFor={currencyId} className="text-sm font-medium text-fg">
-              Currency
-            </label>
-            <select
-              id={currencyId}
-              value={form.currency}
-              onChange={(e) => setForm((f) => ({ ...f, currency: e.target.value as Currency }))}
-              className={cn(
-                'h-12 w-full rounded-xl border border-line bg-surface px-3.5 text-base text-fg transition',
-                'focus-visible:border-accent focus-visible:outline-none',
-              )}
-            >
-              {CURRENCIES.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          </div>
         </fieldset>
 
         <fieldset className="grid gap-4">

@@ -261,14 +261,14 @@ isOneToOne: false
                   ]
                 },"groups": {
                   Row: {
-                    "created_at": string,"currency": string,"figures_visibility": string,"id": string,"name": string,"owner_user_id": string
+                    "constitution_notes": boolean,"created_at": string,"currency": string,"figures_visibility": string,"id": string,"name": string,"owner_user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"currency"?: string,"figures_visibility"?: string,"id"?: string,"name": string,"owner_user_id": string
+                    "constitution_notes"?: boolean,"created_at"?: string,"currency"?: string,"figures_visibility"?: string,"id"?: string,"name": string,"owner_user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"currency"?: string,"figures_visibility"?: string,"id"?: string,"name"?: string,"owner_user_id"?: string
+                    "constitution_notes"?: boolean,"created_at"?: string,"currency"?: string,"figures_visibility"?: string,"id"?: string,"name"?: string,"owner_user_id"?: string
                   }
                   Relationships: [
                     

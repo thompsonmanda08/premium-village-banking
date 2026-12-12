@@ -2,12 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { Tables } from '@/lib/database.types';
 
-export type GroupRow = Pick<Tables<'groups'>, 'id' | 'name' | 'currency' | 'owner_user_id' | 'figures_visibility'>;
+export type GroupRow = Pick<Tables<'groups'>, 'id' | 'name' | 'currency' | 'owner_user_id' | 'figures_visibility' | 'constitution_notes'>;
 export type MemberRow = Pick<Tables<'members'>, 'id' | 'group_id' | 'full_name' | 'short_name' | 'role' | 'status' | 'email'>;
 export type Membership = { group: GroupRow; member: MemberRow | null; isAdmin: boolean };
 type MemberWithGroup = MemberRow & { groups: GroupRow | null };
 
-const GROUP_COLUMNS = 'id, name, currency, owner_user_id, figures_visibility';
+const GROUP_COLUMNS = 'id, name, currency, owner_user_id, figures_visibility, constitution_notes';
 
 export function pickMembership(uid: string, rows: MemberWithGroup[], owned: GroupRow[]): Membership | null {
   const linked = rows

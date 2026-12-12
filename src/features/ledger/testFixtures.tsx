@@ -10,7 +10,7 @@ import type { DeclarationRow, PeriodRow } from './model';
 import type { CloseMember, ClosePreview, MemberStatusRow } from './queries';
 import type { Tables } from '@/lib/database.types';
 
-export const GROUP: GroupRow = { id: 'g1', name: 'Test Group', currency: 'ZMW', owner_user_id: 'u0', figures_visibility: 'open' };
+export const GROUP: GroupRow = { id: 'g1', name: 'Test Group', currency: 'ZMW', owner_user_id: 'u0', figures_visibility: 'open', constitution_notes: true };
 export const MEMBER: MemberRow = { id: 'm1', group_id: 'g1', full_name: 'Eve Example', short_name: 'Eve', role: 'member', status: 'active', email: 'eve@example.test' };
 
 export const period = (o: Partial<PeriodRow> = {}): PeriodRow => ({
@@ -38,7 +38,7 @@ export const cycleMonths = (statuses: PeriodRow['status'][]): PeriodRow[] =>
 export const year = (closed: number, next: PeriodRow['status'] = 'planned'): PeriodRow[] =>
   cycleMonths(Array.from({ length: 12 }, (_, i): PeriodRow['status'] => (i < closed ? 'closed' : i === closed ? next : 'planned')));
 
-export function renderLedger(ui: ReactElement, opts: { isAdmin?: boolean; member?: MemberRow | null; visibility?: GroupRow['figures_visibility'] } = {}) {
+export function renderLedger(ui: ReactElement, opts: { isAdmin?: boolean; member?: MemberRow | null; visibility?: GroupRow['figures_visibility']; notes?: boolean } = {}) {
   const member = opts.member === undefined ? MEMBER : opts.member;
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   // A wrapper (not wrapped JSX) so `rerender(<Page />)` keeps the providers and the same client.
@@ -46,7 +46,7 @@ export function renderLedger(ui: ReactElement, opts: { isAdmin?: boolean; member
     <QueryClientProvider client={client}>
       <ToastProvider>
         <MemoryRouter>
-          <GroupProvider value={{ group: opts.visibility ? { ...GROUP, figures_visibility: opts.visibility } : GROUP, member, isAdmin: opts.isAdmin ?? false }}>{children}</GroupProvider>
+          <GroupProvider value={{ group: { ...GROUP, ...(opts.visibility ? { figures_visibility: opts.visibility } : {}), ...(opts.notes === false ? { constitution_notes: false } : {}) }, member, isAdmin: opts.isAdmin ?? false }}>{children}</GroupProvider>
         </MemoryRouter>
       </ToastProvider>
     </QueryClientProvider>
