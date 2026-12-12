@@ -19,8 +19,8 @@ export default defineConfig({
       injectRegister: null,
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'theme-init.js'],
       manifest: {
-        name: 'Premium Village Bank',
-        short_name: 'Premium VB',
+        name: 'Village Banking',
+        short_name: 'Village Banking',
         description: 'Savings, declarations and loans for village banking groups.',
         theme_color: '#0F1113',
         background_color: '#0F1113',

@@ -38,6 +38,6 @@ test('sign-in and invite screens tell people that accepting means agreeing, with
 
 test('speaks for any group, not one group by name', () => {
   renderAt(<TermsPage />);
-  expect(screen.queryByText(/Premium Village Banking/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Premium/)).not.toBeInTheDocument();
   expect(screen.getByText(/This app keeps the records of your village banking group/)).toBeInTheDocument();
 });

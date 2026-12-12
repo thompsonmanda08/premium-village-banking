@@ -6,7 +6,7 @@ export function safeFileName(name: string): string {
   return printable.replace(REJECTED, ' ').replace(/\s+/g, ' ').trim();
 }
 
-/** `Premium VB Mar 2026.xlsx` from parts; blank parts are skipped. */
+/** `Chilenje Savers Mar 2026.xlsx` from parts; blank parts are skipped. */
 export function xlsxName(...parts: string[]): string {
   const base = safeFileName(parts.filter((p) => p.trim() !== '').join(' ')).slice(0, 120).trim();
   return `${base || 'Export'}.xlsx`;

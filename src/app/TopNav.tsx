@@ -13,9 +13,9 @@ export function TopNav() {
   return (
     <header className="sticky top-0 z-30 hidden bg-canvas/85 pt-[env(safe-area-inset-top)] backdrop-blur md:block">
       <div className="mx-auto flex h-20 max-w-[1280px] items-center gap-4 px-8">
-        <Link to="/" viewTransition aria-label="Premium Village Bank, home" className="flex h-12 shrink-0 items-center gap-2.5 rounded-full border border-line bg-surface p-1 transition duration-150 hover:bg-surface-2 xl:pr-5">
+        <Link to="/" viewTransition aria-label="Village Banking, home" className="flex h-12 shrink-0 items-center gap-2.5 rounded-full border border-line bg-surface p-1 transition duration-150 hover:bg-surface-2 xl:pr-5">
           <BrandMark size={38} />
-          <span className="hidden text-base font-semibold tracking-tight text-fg xl:block">Premium Village Bank</span>
+          <span className="hidden text-base font-semibold tracking-tight text-fg xl:block">Village Banking</span>
         </Link>
         <nav aria-label="Sections" className="flex min-w-0 flex-1 justify-center">
           <ul className="flex items-center gap-1 rounded-full border border-line bg-surface p-1">

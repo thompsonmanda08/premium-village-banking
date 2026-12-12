@@ -22,7 +22,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-const hint = () => screen.queryByText('Add Premium VB to your home screen');
+const hint = () => screen.queryByText('Add Village Banking to your home screen');
 
 test('dismissing stores the flag and the hint stays gone on the next visit', async () => {
   const first = render(<InstallHint />);

@@ -34,7 +34,7 @@ export function TermsPage() {
       <div className="mb-6 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <BrandMark size={36} />
-          <p className="text-sm font-semibold text-muted">Premium Village Bank</p>
+          <p className="text-sm font-semibold text-muted">Village Banking</p>
         </div>
         <Link to="/" className="inline-flex min-h-12 items-center gap-1.5 rounded-xl px-3 text-base font-semibold text-accent transition duration-150 hover:bg-surface-2 active:scale-[.97]">
           <ArrowLeft aria-hidden className="size-5" />
