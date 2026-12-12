@@ -4,12 +4,15 @@ select * from no_plan();
 -- Two self-serve groups, each made by its founder through create_group.
 select tests.remember('u_sa', tests.create_user('start-a@test.local'));
 select tests.remember('u_sb', tests.create_user('start-b@test.local'));
+-- tests.remember writes tests.ids, which only the test runner may do: remember after reset role.
 select tests.login_as(tests.id('u_sa'));
-select tests.remember('g_sa', create_group('Start A', 'ZMW', 'Ada Start', 'Ada'));
+select create_group('Start A', 'ZMW', 'Ada Start', 'Ada');
 reset role;
 select tests.login_as(tests.id('u_sb'));
-select tests.remember('g_sb', create_group('Start B', 'USD', 'Bo Start', 'Bo'));
+select create_group('Start B', 'USD', 'Bo Start', 'Bo');
 reset role;
+select tests.remember('g_sa', (select id from groups where owner_user_id = tests.id('u_sa')));
+select tests.remember('g_sb', (select id from groups where owner_user_id = tests.id('u_sb')));
 
 -- The dates every call uses: the first of next month, twelve months long.
 create temp table d as
@@ -57,8 +60,8 @@ select throws_ok($$select start_cycle(tests.id('g_sb'), 'C', (select s from d), 
   'P0001', 'invalid_body', 'thirteen months is too long');
 select throws_ok($$select start_cycle(tests.id('g_sb'), 'C', (select s from d), (select s + interval '3 months' from d)::date, (select s from d), '{"closing_months":3}', array['Airtel'])$$,
   'P0001', 'invalid_body', 'a cycle no longer than its closing months');
-select throws_ok($$select start_cycle(tests.id('g_sb'), 'C', (select s - interval '3 months' from d)::date, (select e - interval '3 months' from d)::date, (select p - interval '3 months' from d)::date, '{}', array['Airtel'])$$,
-  'P0001', 'invalid_body', 'a start three months back');
+select throws_ok($$select start_cycle(tests.id('g_sb'), 'C', (select s - interval '4 months' from d)::date, (select e - interval '4 months' from d)::date, (select p - interval '4 months' from d)::date, '{}', array['Airtel'])$$,
+  'P0001', 'invalid_body', 'a start more than two months back (4 from next month: past the limit on any day of the month)');
 select throws_ok($$select start_cycle(tests.id('g_sb'), 'C', (select s from d), (select e from d), (select e + 1 from d), '{}', array['Airtel'])$$,
   'P0001', 'invalid_body', 'payout after the end');
 select throws_ok($$select start_cycle(tests.id('g_sb'), 'C', (select s from d), (select e from d), (select p from d), '{}', array['', ' '])$$,

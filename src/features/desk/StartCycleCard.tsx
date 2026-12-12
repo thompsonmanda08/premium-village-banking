@@ -1,13 +1,35 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { RULE_FIELD_GROUPS } from '@/features/settings/RulesSection';
-import { defaultStartValues, toRulesPayload, validateRules } from '@/features/settings/rulesForm';
+import { defaultStartValues, toRulesPayload, validateRules, type RulesFormValues } from '@/features/settings/rulesForm';
+import { localISODate } from '@/lib/format';
 import { friendlyError } from '@/lib/errors';
 import { haptic } from '@/lib/haptics';
 import { supabase } from '@/lib/supabase';
 import { Alert, Button, Card, CardHeader, TextField } from '@/ui';
 
 const walletNames = (text: string) => text.split(',').map((w) => w.trim()).filter(Boolean);
+
+// Calendar months from the start month up to the end month, as private.cycle_months counts them.
+const monthsBetween = (from: string, to: string) => {
+  const [fy, fm] = from.split('-').map(Number);
+  const [ty, tm] = to.split('-').map(Number);
+  return (ty! * 12 + tm!) - (fy! * 12 + fm!);
+};
+
+/** The limits start_cycle enforces on top of the rules form, so the form can point at the field. */
+function startLimits(v: RulesFormValues, today: Date): Partial<Record<keyof RulesFormValues, string>> {
+  const e: Partial<Record<keyof RulesFormValues, string>> = {};
+  if (v.starts_on && v.starts_on < localISODate(new Date(today.getFullYear(), today.getMonth() - 2, today.getDate()))) {
+    e.starts_on = 'Start no more than 2 months back.';
+  }
+  if (v.starts_on && v.ends_on > v.starts_on) {
+    const months = monthsBetween(v.starts_on, v.ends_on);
+    if (months < 3 || months > 12) e.ends_on = 'A first cycle runs 3 to 12 months.';
+    else if (months <= Number(v.closing_months)) e.ends_on = 'The cycle must be longer than its closing months.';
+  }
+  return e;
+}
 
 /** A group with no active cycle starts its first one here: dates, wallets and rules, then month 1 opens. */
 export function StartCycleCard({ groupId }: { groupId: string }) {
@@ -16,9 +38,13 @@ export function StartCycleCard({ groupId }: { groupId: string }) {
   const [wallets, setWallets] = useState('Airtel, MTN');
   const [showErrors, setShowErrors] = useState(false);
 
-  const errors = validateRules(values);
+  const errors = { ...startLimits(values, new Date()), ...validateRules(values) };
   const names = walletNames(wallets);
-  const walletError = names.length === 0 ? 'Enter at least one wallet.' : names.length > 5 ? 'Use 5 wallets or fewer.' : undefined;
+  const walletError =
+    names.length === 0 ? 'Enter at least one wallet.'
+    : names.length > 5 ? 'Use 5 wallets or fewer.'
+    : names.some((w) => w.length > 40) ? 'Keep each wallet name to 40 characters.'
+    : undefined;
 
   const start = useMutation({
     mutationFn: async () => {
@@ -36,6 +62,8 @@ export function StartCycleCard({ groupId }: { groupId: string }) {
     onSuccess: () => {
       haptic();
       void qc.invalidateQueries({ queryKey: ['ledger-cycle', groupId] });
+      // The desk fetched the wallets before the cycle existed; start_cycle just made them.
+      void qc.invalidateQueries({ queryKey: ['wallets', groupId] });
     },
   });
 

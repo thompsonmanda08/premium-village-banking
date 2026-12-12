@@ -64,3 +64,59 @@ test('success refreshes the desk cycle', async () => {
   await vi.waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['ledger-cycle', 'g1'] }));
   invalidate.mockRestore();
 });
+
+test('success also refreshes the wallets the desk already fetched as empty', async () => {
+  const invalidate = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
+  renderLedger(<StartCycleCard groupId="g1" />, { isAdmin: true });
+  await userEvent.click(screen.getByRole('button', { name: 'Start cycle' }));
+  await vi.waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['wallets', 'g1'] }));
+  invalidate.mockRestore();
+});
+
+const setDate = async (label: string, value: string) => {
+  const input = screen.getByLabelText(label);
+  await userEvent.clear(input);
+  await userEvent.type(input, value);
+};
+
+test('a cycle longer than twelve months is refused before any request', async () => {
+  renderLedger(<StartCycleCard groupId="g1" />, { isAdmin: true });
+  const v = defaults();
+  const [y, m] = v.starts_on.split('-').map(Number);
+  const end = new Date(y!, m! - 1 + 13, 1);
+  await setDate('Ends on', `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-01`);
+  await userEvent.click(screen.getByRole('button', { name: 'Start cycle' }));
+  expect(screen.getByText('A first cycle runs 3 to 12 months.')).toBeInTheDocument();
+  expect(rpc).not.toHaveBeenCalled();
+});
+
+test('a cycle no longer than its closing months is refused', async () => {
+  renderLedger(<StartCycleCard groupId="g1" />, { isAdmin: true });
+  const v = defaults();
+  const [y, m] = v.starts_on.split('-').map(Number);
+  const end = new Date(y!, m! - 1 + 3, 1);
+  await setDate('Ends on', `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-01`);
+  await setDate('Payout day', v.starts_on);
+  await userEvent.click(screen.getByRole('button', { name: 'Start cycle' }));
+  expect(screen.getByText('The cycle must be longer than its closing months.')).toBeInTheDocument();
+  expect(rpc).not.toHaveBeenCalled();
+});
+
+test('a start more than two months back is refused', async () => {
+  renderLedger(<StartCycleCard groupId="g1" />, { isAdmin: true });
+  const back = new Date();
+  back.setMonth(back.getMonth() - 4, 1);
+  await setDate('Starts on', `${back.getFullYear()}-${String(back.getMonth() + 1).padStart(2, '0')}-01`);
+  await userEvent.click(screen.getByRole('button', { name: 'Start cycle' }));
+  expect(screen.getByText('Start no more than 2 months back.')).toBeInTheDocument();
+  expect(rpc).not.toHaveBeenCalled();
+});
+
+test('a wallet name over 40 characters is refused', async () => {
+  renderLedger(<StartCycleCard groupId="g1" />, { isAdmin: true });
+  await userEvent.clear(screen.getByLabelText('Wallets'));
+  await userEvent.type(screen.getByLabelText('Wallets'), 'x'.repeat(41));
+  await userEvent.click(screen.getByRole('button', { name: 'Start cycle' }));
+  expect(screen.getByText('Keep each wallet name to 40 characters.')).toBeInTheDocument();
+  expect(rpc).not.toHaveBeenCalled();
+});
