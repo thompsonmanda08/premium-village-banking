@@ -261,14 +261,14 @@ isOneToOne: false
                   ]
                 },"groups": {
                   Row: {
-                    "created_at": string,"currency": string,"figures_visibility": string,"id": string,"name": string,"owner_user_id": string
+                    "constitution_notes": boolean,"created_at": string,"currency": string,"figures_visibility": string,"id": string,"name": string,"owner_user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"currency"?: string,"figures_visibility"?: string,"id"?: string,"name": string,"owner_user_id": string
+                    "constitution_notes"?: boolean,"created_at"?: string,"currency"?: string,"figures_visibility"?: string,"id"?: string,"name": string,"owner_user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"currency"?: string,"figures_visibility"?: string,"id"?: string,"name"?: string,"owner_user_id"?: string
+                    "constitution_notes"?: boolean,"created_at"?: string,"currency"?: string,"figures_visibility"?: string,"id"?: string,"name"?: string,"owner_user_id"?: string
                   }
                   Relationships: [
                     
@@ -726,6 +726,9 @@ isOneToOne: false
                            },
 "create_group":
 { Args: { "p_currency": string,"p_full_name": string,"p_name": string,"p_short_name": string }; Returns: string
+                           },
+"start_cycle":
+{ Args: { "p_ends_on": string,"p_group": string,"p_label": string,"p_payout_on": string,"p_rules": Json,"p_starts_on": string,"p_wallets": string[] }; Returns: string
                            },
 "invite_preview":
 { Args: { "p_token": string }; Returns: Json

@@ -18,7 +18,7 @@ vi.mock('@/lib/supabase', () => ({
 const { RulesPage } = await import('./RulesPage');
 
 const MEMBERSHIP: Membership = {
-  group: { id: 'g1', name: 'Premium Village Banking', currency: 'ZMW', owner_user_id: 'x', figures_visibility: 'open' },
+  group: { id: 'g1', name: 'Premium Village Banking', currency: 'ZMW', owner_user_id: 'x', figures_visibility: 'open', constitution_notes: true },
   member: null,
   isAdmin: false,
 };
@@ -30,10 +30,10 @@ const RULES = {
 };
 const CYCLE = { id: 'c1', group_id: 'g1', label: 'Cycle 2027', status: 'planned', starts_on: '2027-02-15', ends_on: '2028-02-15', payout_on: '2028-02-05', created_at: '', cycle_rules: RULES };
 
-const renderRules = (qc = new QueryClient({ defaultOptions: { queries: { retry: false } } }), isAdmin = false) => {
+const renderRules = (qc = new QueryClient({ defaultOptions: { queries: { retry: false } } }), isAdmin = false, notes = true) => {
   render(
     <QueryClientProvider client={qc}>
-      <ToastProvider><GroupProvider value={{ ...MEMBERSHIP, isAdmin }}><RulesPage /></GroupProvider></ToastProvider>
+      <ToastProvider><GroupProvider value={{ ...MEMBERSHIP, group: { ...MEMBERSHIP.group, constitution_notes: notes }, isAdmin }}><RulesPage /></GroupProvider></ToastProvider>
     </QueryClientProvider>,
   );
   return qc;
@@ -168,4 +168,12 @@ test('the votes failing to load shows a message and a retry, the rest of the pag
   renderRules();
   expect(await screen.findByRole('alert')).toHaveTextContent('offline');
   expect(screen.getByText('K 250 a month')).toBeInTheDocument();
+});
+
+test('a group without constitution notes sees its own numbers and none of the notes', async () => {
+  cyclesQuery.mockResolvedValue({ data: [CYCLE], error: null });
+  renderRules(undefined, false, false);
+  expect(await screen.findByText('Minimum saving')).toBeInTheDocument();
+  expect(screen.queryByText('How the app applies the rules')).toBeNull();
+  expect(ratificationsQuery).not.toHaveBeenCalled();
 });

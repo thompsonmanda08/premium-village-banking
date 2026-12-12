@@ -14,6 +14,7 @@ import { PotsCard } from './PotsCard';
 import { NotYetDeclared } from './NotYetDeclared';
 import { PenaltiesSection } from './PenaltiesSection';
 import { QuestionsCard } from './QuestionsCard';
+import { StartCycleCard } from './StartCycleCard';
 
 function DeskBody() {
   const { group } = useGroup();
@@ -37,7 +38,7 @@ function DeskBody() {
     );
   }
   if (!cycle.data.cycle) {
-    return <EmptyState icon={<ClipboardCheck className="size-7" />} title="No active cycle">The desk works on the group’s active cycle. Set one up in Settings first.</EmptyState>;
+    return <StartCycleCard groupId={group.id} />;
   }
 
   const ready = declarations.data && members.data && wallets.data;

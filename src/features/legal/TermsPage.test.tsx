@@ -35,3 +35,9 @@ test('sign-in and invite screens tell people that accepting means agreeing, with
   expect(screen.getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '/terms');
   expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/terms#privacy');
 });
+
+test('speaks for any group, not one group by name', () => {
+  renderAt(<TermsPage />);
+  expect(screen.queryByText(/Premium/)).not.toBeInTheDocument();
+  expect(screen.getByText(/This app keeps the records of your village banking group/)).toBeInTheDocument();
+});

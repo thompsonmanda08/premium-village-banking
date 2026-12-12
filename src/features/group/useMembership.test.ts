@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { pickMembership, type GroupRow, type MemberRow } from './useMembership';
 
-const g = (id: string, name: string, owner = 'someone'): GroupRow => ({ id, name, currency: 'ZMW', owner_user_id: owner, figures_visibility: 'open' });
+const g = (id: string, name: string, owner = 'someone'): GroupRow => ({ id, name, currency: 'ZMW', owner_user_id: owner, figures_visibility: 'open', constitution_notes: true });
 const m = (over: Partial<MemberRow>): MemberRow => ({ id: 'm1', group_id: 'g1', full_name: 'Tafara', short_name: 'Tafara', role: 'member', status: 'active', email: null, ...over });
 
 test('member of a group', () => {

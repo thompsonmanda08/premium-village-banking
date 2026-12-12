@@ -7,6 +7,7 @@ const db = vi.hoisted(() => ({
   member: null as { id: string; group_id: string; user_id: string | null; status: string } | null,
   isAdmin: true,
   inviteError: null as { code?: string; status?: number } | null,
+  inviteCount: 0,
   calls: [] as string[],
 }))
 vi.mock('@supabase/supabase-js', () => ({
@@ -30,10 +31,11 @@ vi.mock('@supabase/supabase-js', () => ({
         select: () => q,
         eq: () => q,
         is: () => q,
+        gt: () => q,
         maybeSingle: async () => ({ data: db.member, error: null }),
         update: () => (db.calls.push(`update ${table}`), q),
         insert: () => (db.calls.push(`insert ${table}`), q),
-        then: (resolve: (v: { error: null }) => void) => resolve({ error: null }),
+        then: (resolve: (v: { error: null; count: number }) => void) => resolve({ error: null, count: db.inviteCount }),
       }
       return q
     },
@@ -56,6 +58,7 @@ beforeEach(() => {
   db.member = { id: 'm1', group_id: 'g1', user_id: null, status: 'active' }
   db.isAdmin = true
   db.inviteError = null
+  db.inviteCount = 0
   db.calls = []
 })
 
@@ -135,4 +138,17 @@ test('the mail rate limit is 429', async () => {
   db.inviteError = { code: 'over_email_send_rate_limit', status: 429 }
   const res = await call(signedIn)
   expect(res.status).toBe(429)
+})
+
+test('a group at 20 invites today is 429 invite_limit, and the old invite stays live', async () => {
+  db.inviteCount = 20
+  const res = await call(signedIn)
+  expect(res.status).toBe(429)
+  expect(await res.json()).toEqual({ error: 'invite_limit' })
+  expect(db.calls).toEqual([])
+})
+
+test('a group at 19 invites today can still invite', async () => {
+  db.inviteCount = 19
+  expect((await call(signedIn)).status).toBe(200)
 })

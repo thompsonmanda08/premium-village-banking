@@ -55,7 +55,7 @@ export function InstallHint() {
     <Card className="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 shadow-lg md:inset-x-auto md:bottom-6 md:right-8 md:w-[26rem]">
       <BrandMark size={36} />
       <div className="min-w-0 flex-1">
-        <p className="text-base font-semibold text-fg">Add Premium VB to your home screen</p>
+        <p className="text-base font-semibold text-fg">Add Village Banking to your home screen</p>
         <p className="text-sm text-muted">{installEvent ? 'It opens like an app, straight to your passbook.' : 'Tap Share, then “Add to Home Screen”.'}</p>
       </div>
       {installEvent ? (

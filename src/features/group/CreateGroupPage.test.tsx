@@ -49,16 +49,15 @@ test('a blank form shows errors and calls nothing', async () => {
   expect(rpc).not.toHaveBeenCalled();
 });
 
-test('creates the group with trimmed values, the chosen currency and a default short name, then goes home', async () => {
+test('creates a ZMW group with trimmed values and a default short name, then goes home', async () => {
   rpc.mockResolvedValue({ data: 'g1', error: null });
   renderPage();
   await userEvent.type(screen.getByLabelText('Group name'), '  Premium VB ');
-  await userEvent.selectOptions(screen.getByLabelText('Currency'), 'USD');
   await userEvent.type(screen.getByLabelText('Full name'), 'Tafara Banda');
   expect(screen.getByLabelText(/Short name/)).toHaveAttribute('placeholder', 'Tafara');
   await userEvent.click(screen.getByRole('button', { name: 'Create group' }));
   expect(await screen.findByText('Home')).toBeInTheDocument();
-  expect(rpc).toHaveBeenCalledWith('create_group', { p_name: 'Premium VB', p_currency: 'USD', p_full_name: 'Tafara Banda', p_short_name: 'Tafara' });
+  expect(rpc).toHaveBeenCalledWith('create_group', { p_name: 'Premium VB', p_currency: 'ZMW', p_full_name: 'Tafara Banda', p_short_name: 'Tafara' });
 });
 
 test('a default short name over 40 characters is refused', async () => {
@@ -90,4 +89,9 @@ test('another failure shows the error without the way home', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Create group' }));
   expect(await screen.findByRole('alert')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Go home' })).toBeNull();
+});
+
+test('offers no currency choice: every group keeps its books in ZMW for now', () => {
+  renderPage();
+  expect(screen.queryByLabelText('Currency')).toBeNull();
 });

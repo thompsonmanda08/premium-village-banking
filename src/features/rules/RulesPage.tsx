@@ -147,7 +147,8 @@ export function RulesPage() {
           <CardHeader title="Key dates" />
           <UpcomingList events={upcomingDates(cycle, r, today, 6)} today={today} />
         </Card>
-        <AppliedRules cycleId={cycle.id} />
+        {/* The notes explain one group's constitution; other groups see only their own numbers above. */}
+        {group.constitution_notes ? <AppliedRules cycleId={cycle.id} /> : null}
       </div>
     </>
   );

@@ -26,7 +26,7 @@ vi.mock('@/features/auth/signOut', () => ({ signOutEverywhere: (...a: unknown[])
 const { AccountPage } = await import('./AccountPage');
 
 const MEMBERSHIP: Membership = {
-  group: { id: 'g1', name: 'Premium Village Banking', currency: 'ZMW', owner_user_id: 'x', figures_visibility: 'open' },
+  group: { id: 'g1', name: 'Premium Village Banking', currency: 'ZMW', owner_user_id: 'x', figures_visibility: 'open', constitution_notes: true },
   member: { id: 'm1', group_id: 'g1', full_name: 'Sapi Mulimbika', short_name: 'Sapi', role: 'member', status: 'active', email: 'member@pvb.test' },
   isAdmin: false,
 };

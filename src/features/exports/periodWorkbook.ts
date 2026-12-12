@@ -166,7 +166,7 @@ function statementsSheet(wb: Workbook, d: PeriodExport): void {
 export async function buildPeriodWorkbook(d: PeriodExport): Promise<Uint8Array> {
   const { Workbook } = await loadExcel();
   const wb = new Workbook();
-  wb.creator = 'Premium Village Banking';
+  wb.creator = 'Village Banking';
   wb.created = d.generatedOn;
   summarySheet(wb, d);
   matrixSheet(wb, d, 'Savings by month', 'savings by month', (m) => m.cum_savings, true);

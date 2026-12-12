@@ -92,3 +92,10 @@ test('loading and error states', () => {
 test('reportPath is the month of the start date', () => {
   expect(reportPath('2026-05-01')).toBe('/group/report/2026-05');
 });
+
+test('a group without constitution notes gets no rules ratified line', () => {
+  renderLedger(<ReportPage />, { notes: false });
+  expect(screen.getByRole('heading', { name: 'Oct 2026 report' })).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Rules' })).toBeNull();
+  expect(screen.queryByText(/rules ratified by the close/)).toBeNull();
+});

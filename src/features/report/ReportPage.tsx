@@ -119,10 +119,12 @@ export function ReportPage() {
           <OverridesList overrides={r.overrides} recorded={r.overrides_recorded} />
         </section>
 
-        <section aria-labelledby="rp-rules" className="grid gap-3">
-          <h2 id="rp-rules" className="text-xl font-semibold text-fg">Rules</h2>
-          <p className="text-fg">{r.rules.ratified_by_close} of {RULE_CATALOG.length} rules ratified by the close</p>
-        </section>
+        {group.constitution_notes ? (
+          <section aria-labelledby="rp-rules" className="grid gap-3">
+            <h2 id="rp-rules" className="text-xl font-semibold text-fg">Rules</h2>
+            <p className="text-fg">{r.rules.ratified_by_close} of {RULE_CATALOG.length} rules ratified by the close</p>
+          </section>
+        ) : null}
       </div>
     </>
   );

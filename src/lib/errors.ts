@@ -25,6 +25,8 @@ const KNOWN: Record<string, string> = {
   already_bootstrapped: 'This group has already been set up.',
   owner_member_not_found: 'The group owner could not be found. Contact support.',
   rules_locked: 'Rules can only change before the cycle starts.',
+  cycle_already_active: 'This group already has a running cycle.',
+  invite_limit: 'This group has sent 20 invites today. Try again tomorrow.',
   // ledger (sub-project 2a)
   period_not_open: 'That month isn’t open. Pick the current month, or open it first.',
   period_not_closed: 'That month isn’t closed yet.',

@@ -19,7 +19,7 @@ const cycle = {
 const Wrap = ({ children, client }: { children: React.ReactNode; client?: QueryClient }) => (
   <QueryClientProvider client={client ?? new QueryClient()}>
     <ToastProvider>
-      <GroupProvider value={{ group: { id: 'g1', name: 'Premium', currency: 'ZMW', owner_user_id: 'o', figures_visibility: 'open' }, member: null, isAdmin: true }}>
+      <GroupProvider value={{ group: { id: 'g1', name: 'Premium', currency: 'ZMW', owner_user_id: 'o', figures_visibility: 'open', constitution_notes: true }, member: null, isAdmin: true }}>
         {children}
       </GroupProvider>
     </ToastProvider>
@@ -46,13 +46,13 @@ beforeEach(() => {
 
 test('locked rules are read-only with no save button', () => {
   renderForm(true);
-  expect(screen.getByLabelText('Minimum saving (K)')).toBeDisabled();
+  expect(screen.getByLabelText('Minimum saving')).toBeDisabled();
   expect(screen.queryByRole('button', { name: 'Save cycle and rules' })).toBeNull();
 });
 
 test('planned rules are editable', () => {
   renderForm(false, 'planned');
-  expect(screen.getByLabelText('Minimum saving (K)')).toBeEnabled();
+  expect(screen.getByLabelText('Minimum saving')).toBeEnabled();
   expect(screen.getByRole('button', { name: 'Save cycle and rules' })).toBeInTheDocument();
 });
 
@@ -92,7 +92,7 @@ test('a started cycle renders disabled inputs with an explanation and no save bu
   cyclesState.current = { isPending: false, isError: false, data: [cycle] };
   render(<Wrap><RulesSection /></Wrap>);
   expect(screen.getByText('Cycle 2026 has started, so its rules are locked.')).toBeInTheDocument();
-  expect(screen.getByLabelText('Minimum saving (K)')).toBeDisabled();
+  expect(screen.getByLabelText('Minimum saving')).toBeDisabled();
   expect(screen.queryByRole('button', { name: 'Save cycle and rules' })).toBeNull();
 });
 
@@ -100,7 +100,7 @@ test('a planned cycle is editable inside the section', () => {
   cyclesState.current = { isPending: false, isError: false, data: [{ ...cycle, id: 'c2', label: 'Cycle 2027', status: 'planned' }, cycle] };
   render(<Wrap><RulesSection /></Wrap>);
   expect(screen.getByLabelText('Cycle name')).toHaveValue('Cycle 2027');
-  expect(screen.getByLabelText('Minimum saving (K)')).toBeEnabled();
+  expect(screen.getByLabelText('Minimum saving')).toBeEnabled();
 });
 
 test('a refused save still refreshes the cycles, so a half-failed save leaves no stale dates on screen', async () => {

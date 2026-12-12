@@ -34,7 +34,7 @@ export function TermsPage() {
       <div className="mb-6 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <BrandMark size={36} />
-          <p className="text-sm font-semibold text-muted">Premium Village Bank</p>
+          <p className="text-sm font-semibold text-muted">Village Banking</p>
         </div>
         <Link to="/" className="inline-flex min-h-12 items-center gap-1.5 rounded-xl px-3 text-base font-semibold text-accent transition duration-150 hover:bg-surface-2 active:scale-[.97]">
           <ArrowLeft aria-hidden className="size-5" />
@@ -54,7 +54,7 @@ export function TermsPage() {
             <CardHeader title="Terms of use" />
             <Part title="Accepting these terms">
               <p>
-                This app keeps the records of Premium Village Banking, a savings group run by its members. You accept these terms when you accept an
+                This app keeps the records of your village banking group, a savings group run by its members. You accept these terms when you accept an
                 invitation to join the group or create an account in the app. If you do not agree, do not accept the invitation, and tell your treasurer.
               </p>
             </Part>
@@ -118,7 +118,7 @@ export function TermsPage() {
             <CardHeader title="Privacy policy" subtitle="What happens to your information" />
             <Part title="Who is responsible">
               <p>
-                Premium Village Banking, the group itself, decides how your information is used. Your treasurer is the contact for any question or request
+                Your group decides how your information is used. Your treasurer is the contact for any question or request
                 about your data. We follow the Data Protection Act No. 3 of 2021 of Zambia.
               </p>
             </Part>

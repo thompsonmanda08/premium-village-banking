@@ -8,7 +8,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
       <div className="mb-8 flex items-center gap-3">
         <BrandMark size={56} />
         <div>
-          <p className="text-sm font-semibold text-muted">Premium Village Bank</p>
+          <p className="text-sm font-semibold text-muted">Village Banking</p>
           <h1 className="text-2xl font-bold tracking-tight text-fg">{title}</h1>
         </div>
       </div>

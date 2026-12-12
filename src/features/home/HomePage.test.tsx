@@ -14,7 +14,7 @@ vi.mock('@/lib/supabase', () => ({
 const { HomePage } = await import('./HomePage');
 
 const MEMBERSHIP: Membership = {
-  group: { id: 'g1', name: 'Premium Village Banking', currency: 'ZMW', owner_user_id: 'x', figures_visibility: 'open' },
+  group: { id: 'g1', name: 'Premium Village Banking', currency: 'ZMW', owner_user_id: 'x', figures_visibility: 'open', constitution_notes: true },
   member: { id: 'm1', group_id: 'g1', full_name: 'Tafara', short_name: 'Tafara', role: 'member', status: 'active', email: null },
   isAdmin: false,
 };

@@ -5,7 +5,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 const member = { id: 'm', group_id: 'g', user_id: null, status: 'active' }
 const query = () => {
   const q: Record<string, unknown> = {}
-  for (const k of ['select', 'eq', 'is', 'update', 'insert']) q[k] = () => q
+  for (const k of ['select', 'eq', 'is', 'gt', 'update', 'insert']) q[k] = () => q
   q.maybeSingle = async () => ({ data: member, error: null })
   q.then = (resolve: (v: unknown) => void) => resolve({ error: null })
   return q

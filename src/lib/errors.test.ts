@@ -8,6 +8,8 @@ test('maps SQL business codes', () => {
   expect(friendlyError({ message: 'last_admin', code: 'P0001' })).toBe('The group needs at least one admin. Make someone else an admin first.');
   expect(friendlyError({ message: 'email_mismatch' })).toBe('This invite was sent to a different email address. Sign in with that address.');
   expect(friendlyError(new Error('rules_locked'))).toBe('Rules can only change before the cycle starts.');
+  expect(friendlyError({ message: 'cycle_already_active', code: 'P0001' })).toBe('This group already has a running cycle.');
+  expect(friendlyError({ message: 'invite_limit' })).toBe('This group has sent 20 invites today. Try again tomorrow.');
 });
 
 test('ledger refusals say what to do next', () => {

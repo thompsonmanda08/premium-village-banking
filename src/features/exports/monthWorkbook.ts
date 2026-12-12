@@ -113,7 +113,7 @@ function entriesSheet(wb: Workbook, d: MonthExport): void {
 export async function buildMonthWorkbook(d: MonthExport): Promise<Uint8Array> {
   const { Workbook } = await loadExcel();
   const wb = new Workbook();
-  wb.creator = 'Premium Village Banking';
+  wb.creator = 'Village Banking';
   wb.created = d.generatedOn;
   membersSheet(wb, d);
   groupSheet(wb, d);

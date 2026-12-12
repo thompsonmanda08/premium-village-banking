@@ -20,7 +20,7 @@ const renderSection = () =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <ToastProvider>
-        <GroupProvider value={{ group: { id: 'g1', name: 'Premium', currency: 'ZMW', owner_user_id: 'o', figures_visibility: 'open' }, member: null, isAdmin: true }}>
+        <GroupProvider value={{ group: { id: 'g1', name: 'Premium', currency: 'ZMW', owner_user_id: 'o', figures_visibility: 'open', constitution_notes: true }, member: null, isAdmin: true }}>
           <VisibilitySection />
         </GroupProvider>
       </ToastProvider>

@@ -11,7 +11,7 @@ const { AppShell } = await import('./AppShell');
 
 function renderShell(isAdmin: boolean) {
   const membership: Membership = {
-    group: { id: 'g1', name: 'Premium Village Banking', currency: 'ZMW', owner_user_id: 'x', figures_visibility: 'open' },
+    group: { id: 'g1', name: 'Premium Village Banking', currency: 'ZMW', owner_user_id: 'x', figures_visibility: 'open', constitution_notes: true },
     member: { id: 'm1', group_id: 'g1', full_name: 'Tafara', short_name: 'Tafara', role: isAdmin ? 'admin' : 'member', status: 'active', email: null },
     isAdmin,
   };

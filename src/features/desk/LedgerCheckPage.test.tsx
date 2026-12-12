@@ -11,7 +11,7 @@ vi.mock('@/lib/supabase', () => ({ supabase: { rpc: (...args: unknown[]) => rpc(
 const { LedgerCheckPage } = await import('./LedgerCheckPage');
 
 const membership = (isAdmin: boolean): Membership => ({
-  group: { id: 'g1', name: 'Premium Village Banking', currency: 'ZMW', owner_user_id: 'x', figures_visibility: 'open' },
+  group: { id: 'g1', name: 'Premium Village Banking', currency: 'ZMW', owner_user_id: 'x', figures_visibility: 'open', constitution_notes: true },
   member: null,
   isAdmin,
 });

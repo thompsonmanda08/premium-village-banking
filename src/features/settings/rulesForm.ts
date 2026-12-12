@@ -1,3 +1,5 @@
+import { localISODate } from '@/lib/format';
+
 export type RulesFormValues = {
   label: string;
   starts_on: string;
@@ -38,6 +40,36 @@ export function toFormValues(c: CycleInput): RulesFormValues {
     window_close_day: String(c.rules.window_close_day),
     closing_months: String(c.rules.closing_months),
   };
+}
+
+export type RulesPayload = CycleInput['rules'];
+
+/** The form's text back into what cycle_rules stores: percentages become rates. */
+export function toRulesPayload(v: RulesFormValues): RulesPayload {
+  return {
+    min_saving: Number(v.min_saving),
+    membership_fee: Number(v.membership_fee),
+    penalty_per_day: Number(v.penalty_per_day),
+    loan_rate: Number(v.loan_rate_pct) / 100,
+    excess_rate: Number(v.excess_rate_pct) / 100,
+    window_open_day: Number(v.window_open_day),
+    window_close_day: Number(v.window_close_day),
+    closing_months: Number(v.closing_months),
+  };
+}
+
+/** A new group's first cycle: twelve months from the 1st of next month, paid out on the 8th of its last month, with the column defaults. */
+export function defaultStartValues(today: Date): RulesFormValues {
+  const y = today.getFullYear();
+  const m = today.getMonth();
+  const start = new Date(y, m + 1, 1);
+  return toFormValues({
+    label: `Cycle ${start.getFullYear()}`,
+    starts_on: localISODate(start),
+    ends_on: localISODate(new Date(y, m + 13, 1)),
+    payout_on: localISODate(new Date(y, m + 12, 8)),
+    rules: { min_saving: 250, membership_fee: 50, penalty_per_day: 50, loan_rate: 0.15, excess_rate: 0.1, window_open_day: 5, window_close_day: 7, closing_months: 3 },
+  });
 }
 
 // numeric(12,2) holds up to 9,999,999,999.99.
