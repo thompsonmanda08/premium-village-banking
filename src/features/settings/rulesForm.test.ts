@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { toFormValues, validateRules, type RulesFormValues } from './rulesForm';
+import { defaultStartValues, toFormValues, toRulesPayload, validateRules, type RulesFormValues } from './rulesForm';
 
 const valid: RulesFormValues = {
   label: 'Cycle 2027', starts_on: '2027-02-15', ends_on: '2028-02-15', payout_on: '2028-02-05',
@@ -46,4 +46,17 @@ test('toFormValues turns rates into clean percentages', () => {
 test('closing months are a whole number from 0 to 12', () => {
   for (const bad of ['-1', '13', '2.5', '', 'abc']) expect(validateRules({ ...valid, closing_months: bad }).closing_months, bad).toBeDefined();
   for (const ok of ['0', '3', '12']) expect(validateRules({ ...valid, closing_months: ok }).closing_months, ok).toBeUndefined();
+});
+
+test('defaultStartValues: a twelve-month cycle from the 1st of next month, paid out on the 8th of its last month', () => {
+  const v = defaultStartValues(new Date(2026, 11, 10));
+  expect(v).toMatchObject({ label: 'Cycle 2027', starts_on: '2027-01-01', ends_on: '2028-01-01', payout_on: '2027-12-08', closing_months: '3', loan_rate_pct: '15' });
+  expect(validateRules(v)).toEqual({});
+});
+
+test('toRulesPayload turns percentages back into rates and text into numbers', () => {
+  expect(toRulesPayload(valid)).toEqual({
+    min_saving: 250, membership_fee: 50, penalty_per_day: 50, loan_rate: 0.15, excess_rate: 0.1,
+    window_open_day: 5, window_close_day: 7, closing_months: 3,
+  });
 });

@@ -8,13 +8,13 @@ import { expectRows } from '@/lib/mutate';
 import { loanLimitLines, tenorLines } from '@/lib/rulesText';
 import { supabase } from '@/lib/supabase';
 import { Alert, Button, Skeleton, TextField } from '@/ui';
-import { toFormValues, validateRules, type RulesFormValues } from './rulesForm';
+import { toFormValues, toRulesPayload, validateRules, type RulesFormValues } from './rulesForm';
 import { Section } from './Section';
 import { useAction } from './useAction';
 
 type Field = { key: keyof RulesFormValues; label: string; hint: string; type?: string; inputMode?: 'decimal' | 'numeric'; maxLength?: number };
 // Grouped by what the treasurer is deciding, each box saying in plain words what it controls.
-const GROUPS: Array<{ title: string; fields: Field[] }> = [
+export const RULE_FIELD_GROUPS: Array<{ title: string; fields: Field[] }> = [
   {
     title: 'The cycle',
     fields: [
@@ -27,9 +27,9 @@ const GROUPS: Array<{ title: string; fields: Field[] }> = [
   {
     title: 'Money',
     fields: [
-      { key: 'min_saving', label: 'Minimum saving (K)', hint: 'The least a member saves each month.', inputMode: 'decimal' },
-      { key: 'membership_fee', label: 'Membership fee per quarter (K)', hint: 'Paid by every member each quarter.', inputMode: 'decimal' },
-      { key: 'penalty_per_day', label: 'Late penalty per day (K)', hint: 'Charged for each day a declaration is late.', inputMode: 'decimal' },
+      { key: 'min_saving', label: 'Minimum saving', hint: 'The least a member saves each month.', inputMode: 'decimal' },
+      { key: 'membership_fee', label: 'Membership fee per quarter', hint: 'Paid by every member each quarter.', inputMode: 'decimal' },
+      { key: 'penalty_per_day', label: 'Late penalty per day', hint: 'Charged for each day a declaration is late.', inputMode: 'decimal' },
     ],
   },
   {
@@ -67,16 +67,7 @@ export function RulesForm({ cycle, locked }: { cycle: CycleWithRules & { rules: 
     expectRows(
       await supabase
         .from('cycle_rules')
-        .update({
-          min_saving: Number(values.min_saving),
-          membership_fee: Number(values.membership_fee),
-          penalty_per_day: Number(values.penalty_per_day),
-          loan_rate: Number(values.loan_rate_pct) / 100,
-          excess_rate: Number(values.excess_rate_pct) / 100,
-          window_open_day: Number(values.window_open_day),
-          window_close_day: Number(values.window_close_day),
-          closing_months: Number(values.closing_months),
-        })
+        .update(toRulesPayload(values))
         .eq('cycle_id', cycle.id)
         .select('cycle_id'),
       'rules_locked',
@@ -94,7 +85,7 @@ export function RulesForm({ cycle, locked }: { cycle: CycleWithRules & { rules: 
       }}
     >
       <fieldset disabled={locked} className="grid gap-6 lg:grid-cols-2">
-        {GROUPS.map((g) => (
+        {RULE_FIELD_GROUPS.map((g) => (
           <section key={g.title} aria-label={g.title} className="grid content-start gap-3 rounded-2xl border border-line bg-surface p-4">
             <h3 className="text-base font-semibold text-fg">{g.title}</h3>
             <div className="grid gap-3 sm:grid-cols-2">

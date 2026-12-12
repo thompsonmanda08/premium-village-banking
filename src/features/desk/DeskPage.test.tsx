@@ -61,10 +61,10 @@ test('admin with the next month still to open sees the open button and no inbox'
   expect(screen.queryByRole('heading', { name: /Waiting/ })).toBeNull();
 });
 
-test('no active cycle: an empty state', () => {
+test('no active cycle: the admin can start the first one', () => {
   hooks.cycle.mockReturnValue(ok({ cycle: null, periods: [] }));
   renderLedger(<DeskPage />, { isAdmin: true });
-  expect(screen.getByText('No active cycle')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Start your first cycle' })).toBeInTheDocument();
 });
 
 test('loading and failure states', () => {
